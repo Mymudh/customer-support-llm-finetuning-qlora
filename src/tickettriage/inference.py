@@ -23,7 +23,6 @@ from .prompts import (
     priority_prompt,
     reply_prompt,
 )
-
 from .schema import TriageResult
 
 
@@ -272,6 +271,7 @@ class TransformersBackend(Backend):
 
     def close(self) -> None:
         import gc
+
         import torch
 
         if hasattr(self, "model"):
