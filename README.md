@@ -1,23 +1,65 @@
-# 🎫 TicketTriage-LoRA
+<h1 align="center">Customer Support LLM Fine-Tuning (QLoRA)</h1>
+<h3 align="center">One fine-tuned Qwen3-8B adapter for ticket intent, priority and reply drafting, with a rigorous before/after evaluation</h3>
 
-A QLoRA + DoRA fine-tune of **Qwen3 8B** for customer-support ticket triage —
-intent classification, priority scoring, and reply drafting from a single adapter — with a
-rigorous **before/after evaluation** against the untuned base model.
+<p align="center">
+  <img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT">
+  <img src="https://img.shields.io/badge/base%20model-Qwen3--8B-6f42c1.svg" alt="Qwen3-8B">
+  <img src="https://img.shields.io/badge/fine--tuning-QLoRA%20%2F%20PEFT-1c3c3c.svg" alt="QLoRA / PEFT">
+  <img src="https://img.shields.io/badge/API-FastAPI-009688.svg" alt="FastAPI">
+  <img src="https://img.shields.io/badge/container-Docker-2496ED.svg" alt="Docker">
+  <img src="https://img.shields.io/badge/trained%20on-8%20GB%20GPU-76B900.svg" alt="8 GB GPU">
+</p>
 
-**[▶ Live demo on HF Spaces](https://huggingface.co/spaces/markasame/tickettriage-lora)** —
-a free static showcase serving the *actual* eval outputs side by side (HF now paywalls
-Gradio Spaces behind PRO; the Gradio app in `app/` still runs locally, including live mode).
+<p align="center">
+  <a href="https://customer-support-llm-finetuning-qlora.onrender.com/"><b>Live Demo</b></a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#results">Results</a> ·
+  <a href="#quick-start">Quick Start</a> ·
+  <a href="#evaluation-design">Evaluation</a> ·
+  <a href="#limitations">Limitations</a>
+</p>
+
+**A customer writes a ticket. One fine-tuned model returns the intent, a priority level with a reason, and a draft reply that keeps placeholders like `{{Order Number}}` intact.**
+
+> _Hosted on a free tier: the first request after idle can take about a minute to wake the server._
+
+## Table of contents
+
+- [Overview](#overview)
+- [Results](#results)
+- [Architecture](#architecture)
+- [How the model is trained](#how-the-model-is-trained)
+- [Evaluation design](#evaluation-design)
+- [Quick start](#quick-start)
+- [API](#api)
+- [Project layout](#project-layout)
+- [Limitations](#limitations)
+- [Credits](#credits) · [Author](#author) · [License](#license)
+
+---
+
+## Overview
+
+A prompted base model knows customer support in general, but it struggles with three things a production triage system needs:
+
+1. **A strict output contract.** Return exactly one of 27 intent labels, with no extra prose.
+2. **A consistent priority policy.** Apply the same severity rules to every ticket instead of inventing a scale per ticket.
+3. **Safe replies.** Keep `{{Order Number}}`-style placeholders instead of hallucinating order details.
+
+This project bakes those behaviors into a single QLoRA adapter and measures the change against the untuned base model on tickets it never saw during training.
+
+| Task | Model output | Share of training data |
+| --- | --- | --- |
+| Intent classification | One label from 27 intents | 40% |
+| Priority scoring | `priority: <level>` plus a one-sentence reason | 20% |
+| Reply drafting | Full reply with placeholders preserved | 40% |
 
 ## Results
 
-Numbers from `results/eval_report.md`, produced by a real run on an RTX 3060 Ti (8GB) —
-plain LoRA (`--no-dora`), free metrics only, no API keys. The whole project is **100% free
-to reproduce** — no paid APIs, no gated models. Training + eval run unattended on any ≥8GB
-consumer GPU (`python scripts/train.py` then `scripts/run_eval.py`; on a busy Windows
-desktop, `scripts/local_supervisor.ps1` waits for free VRAM and drives both).
+Measured on 216 held-out tickets (8 per intent). Run on an RTX 3060 Ti (8 GB) with plain LoRA, using free metrics only and no paid APIs. Full numbers are in [`results/eval_report.md`](results/eval_report.md).
 
-| Metric (216 held-out tickets) | Base Qwen3 8B | Fine-tuned |
-|---|---|---|
+| Metric | Base Qwen3-8B | Fine-tuned |
+| --- | --- | --- |
 | Intent accuracy (27 classes) | 80.1% | **96.3%** |
 | Intent macro-F1 | 0.782 | **0.963** |
 | Priority accuracy | 37.5% | **63.9%** |
@@ -25,131 +67,196 @@ desktop, `scripts/local_supervisor.ps1` waits for free VRAM and drives both).
 | Reply token-F1 vs reference | 0.395 | **0.502** |
 | Placeholder fidelity | 60.2% | **85.2%** |
 | MMLU-lite (capability regression check) | 91.7% | 91.7% |
-| Mean latency / ticket | 12.19s | 14.44s |
-| $ / 1k tickets (RTX 4090 @ $0.44/hr) | $1.49 | $1.77 |
+| Mean latency per ticket | 12.19 s | 14.44 s |
+| Cost per 1k tickets (RTX 4090 at $0.44/hr) | $1.49 | $1.77 |
 
-The fine-tune wins every task metric while MMLU-lite stays flat — the adapter changed
-*behavior*, not general capability. Latency was measured on the shared 8GB desktop GPU
-(WDDM paging included), so treat it as an upper bound.
+The fine-tuned model wins every task metric while MMLU-lite stays flat, so the adapter changed behavior without hurting general capability. The fine-tuned model is slightly slower and costlier per ticket because it was measured on the same shared GPU as the base model; latency is an upper bound.
 
-**Base model choice:** the brief allowed Llama 3.1 8B Instruct or Qwen3 8B; this run uses
-**Qwen3 8B** (via the prequantized `unsloth/Qwen3-8B-bnb-4bit`) because it is ungated — the
-whole pipeline reproduces without a Hugging Face access request. Swap `--base-model` to use
-Llama 3.1 instead.
+**Where it still fails.** The remaining errors sit where the label space genuinely overlaps. The top confusion is `track_refund` predicted as `check_refund_policy` (2 of 8 tickets), because a ticket that does not say a refund was already started reads like a policy question. `set_up_shipping_address` and `change_shipping_address` are confused for a similar reason: the right label depends on account state that the ticket text does not contain.
 
-### Why fine-tune instead of just prompting the base model?
+## Architecture
 
-The base model already "knows" customer support — what it can't do reliably from a prompt is
-(1) emit **exactly one of 27 intent labels** with no prose around it, (2) apply a **consistent
-priority policy** instead of inventing its own severity scale per ticket, and (3) keep
-`{{Order Number}}`-style placeholders intact instead of hallucinating concrete order details.
-The fine-tune bakes the output contract and the policy into the weights, which is what moves
-classification accuracy and judge-scored correctness — the instructions in the prompt are
-identical for both models in the eval.
+### End-to-end pipeline
 
-### An honest failure case
+```mermaid
+flowchart LR
+    subgraph DATA["1 · Data"]
+        direction TB
+        A["Bitext support dataset<br/>27 intents"] --> B["prepare_data.py<br/>dedup · length filter · class balance"]
+        B --> C["1,215 training examples<br/>3 task formats"]
+        B --> D["216 held-out tickets<br/>8 per intent"]
+    end
 
-The fine-tuned model's remaining errors cluster where the label space genuinely overlaps
-(`results/eval_report.md`, confusion pairs): the top confusion is **`track_refund` →
-`check_refund_policy`** (2 of 8 test tickets) — a customer asking *where their money is*
-gets read as asking *what the refund rules are* when the ticket doesn't say a refund was
-already initiated. Same story for **`set_up_shipping_address` → `change_shipping_address`**
-(2×): whether an address edit is a "set up" or a "change" depends on account state the
-ticket text simply doesn't contain. Weakest classes by F1: `check_refund_policy` (0.84),
-`set_up_shipping_address` (0.86), `track_refund` (0.86) — versus a 0.963 macro average.
-Priority accuracy (63.9%) is the weakest headline number: the target is a two-part
-rule (intent base priority + urgency-language bump), and the model under-applies the
-bump on tickets whose urgency is implied rather than stated.
+    subgraph TRAIN["2 · Training"]
+        direction TB
+        E["QLoRA fine-tuning<br/>Qwen3-8B · 4-bit NF4 · r=16"]
+        F[("LoRA adapter")]
+        E --> F
+    end
 
-## What's in the box
+    subgraph EVAL["3 · Evaluation"]
+        direction TB
+        G["run_eval.py"]
+        H["Base Qwen3-8B"]
+        I["Report<br/>accuracy · F1 · ROUGE-L<br/>MMLU-lite · cost"]
+        H --> G
+        G --> I
+    end
 
-```
-scripts/prepare_data.py   Bitext 27k → 1,215 curated examples (dedup, length-filter,
-                          class-balanced) + 216 held-out test tickets. Committed in data/.
-scripts/train.py          QLoRA+DoRA via transformers+PEFT: 4-bit NF4, r=16, α=16,
-                          all-linear targets, lr 2e-4, 2 epochs, completions-only loss
-                          (explicit prompt masking), grad checkpointing, early stop on
-                          val loss. Sized to fit an 8GB GPU; faster on a 4090.
-scripts/run_eval.py       The deliverable that matters: accuracy/F1/confusion for intent,
-                          priority accuracy, free reference-based reply metrics (ROUGE-L,
-                          token-F1, placeholder fidelity; optional --judge LLM rubric),
-                          latency + $/ticket, MMLU-lite regression check.
-scripts/export_gguf.py    Merge adapter → GGUF q4_k_m → Ollama Modelfile.
-scripts/runpod_run.sh     All of the above as one unattended pipeline.
-src/tickettriage/         Prompts, priority policy, inference backends, FastAPI service.
-app/app.py                Gradio demo (HF Spaces): base vs fine-tuned side by side,
-                          eval scores on the page.
+    subgraph SERVE["4 · Serving"]
+        direction TB
+        J["Merge adapter<br/>GGUF q4_k_m"] --> K["Ollama"]
+        K --> L["FastAPI /triage"]
+        L --> M["Gradio / web demo"]
+    end
+
+    C --> E
+    F --> G
+    D --> G
+    F --> J
 ```
 
-### Three tasks, one adapter
+### Request flow at inference time
 
-Training data is ChatML with a shared system prompt; each curated ticket becomes one of:
+```mermaid
+flowchart LR
+    U["Support ticket"] --> API["FastAPI<br/>POST /triage"]
+    API --> P["Prompt builder<br/>shared system prompt"]
+    P --> M["Fine-tuned Qwen3-8B<br/>base model + LoRA adapter"]
+    M --> I["Intent<br/>1 of 27 labels"]
+    M --> R["Draft reply<br/>placeholders preserved"]
+    I --> PR["Priority policy<br/>base level per intent<br/>+ urgency bump"]
+    PR --> OUT["JSON response<br/>intent · priority · reason · reply"]
+    R --> OUT
+```
 
-| Task | Target | Share |
-|---|---|---|
-| Intent classification | bare label from the 27-label set | 40% |
-| Priority scoring | `priority: <level>` + one-sentence reason | 20% |
-| Reply drafting | full reply, placeholders preserved | 40% |
+## How the model is trained
 
-**A note on DoRA:** the config supports `use_dora=True` and it trains correctly, but on
-bnb-4bit quantized weights DoRA dequantizes the full base weight every forward to compute
-weight norms — measured **~14 min/optimizer-step vs ~1–2 min for plain LoRA** on an RTX
-3060 Ti. The shipped local run therefore uses plain LoRA (`--no-dora`); "free quality
-upgrade" only holds on unquantized or Unsloth-fused setups.
+| Setting | Value |
+| --- | --- |
+| Base model | `unsloth/Qwen3-8B-bnb-4bit` (ungated, so no access request is needed) |
+| Method | QLoRA: 4-bit NF4 quantization, LoRA rank 16, alpha 16, all linear layers |
+| Optimizer settings | Learning rate 2e-4, 2 epochs, batch size 1 with gradient accumulation 16 |
+| Loss | Completions only (the prompt is masked explicitly), with early stopping on validation loss |
+| Memory | Gradient checkpointing; fits an 8 GB GPU |
+| Data | 1,215 curated examples from the Bitext customer-support dataset, class-balanced |
 
-**Priority labels are rule-derived** (`src/tickettriage/priority.py`: base priority per intent,
-bumped one level on urgency language). They're deterministic, documented "silver" labels — the
-eval measures agreement with the policy, and this README won't pretend they're human annotations.
+**A note on DoRA.** The config supports DoRA and it trains correctly. On 4-bit quantized weights, though, DoRA dequantizes the full base weight on every forward pass: about 14 minutes per optimizer step against 1 to 2 minutes for plain LoRA on the same GPU. The shipped run therefore uses plain LoRA (`--no-dora`).
 
-## Reproduce
+**Priority labels are rule-derived.** `src/tickettriage/priority.py` assigns a base priority per intent and raises it one level when the ticket contains urgency language. These are deterministic, documented labels, not human annotations. Priority accuracy measures agreement with that policy.
+
+## Evaluation design
+
+- **Held-out test set.** 216 tickets are split off before training examples are built, and a test guards against leakage.
+- **Intent.** Accuracy, macro-F1, per-class F1 and a confusion matrix.
+- **Reply quality.** ROUGE-L and token-F1 against the reference reply, plus placeholder fidelity. A single reference is a blunt instrument, but it is free, deterministic and fair as a relative signal between two models on identical tickets.
+- **LLM judge (optional).** `scripts/run_eval.py --judge` adds a blind LLM rubric. It needs a paid API key, is off by default, and no number in this README depends on it.
+- **Capability regression.** MMLU-lite (24 bundled questions) acts as a smoke alarm for format collapse or catastrophic forgetting. It is not a benchmark.
+- **Cost.** Both models are 8B on the same hardware, so cost per ticket is latency multiplied by the GPU rate.
+
+## Quick start
+
+**Prerequisites:** Python 3.11+, a GPU with at least 8 GB of VRAM for training, and optionally [Ollama](https://ollama.com) for local serving.
 
 ```bash
-# 1. Data (already committed; regenerate with)
-python scripts/prepare_data.py
+git clone https://github.com/Mymudh/customer-support-llm-finetuning-qlora.git
+cd customer-support-llm-finetuning-qlora
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -e .
+```
 
-# 2. Train — free, fits an 8GB GPU (batch 1 × grad-accum 16)
+**1. Data** (already committed in `data/`; regenerate with):
+
+```bash
+python scripts/prepare_data.py
+```
+
+**2. Train and evaluate**
+
+```bash
 python scripts/train.py --no-dora
 python scripts/run_eval.py --base "hf:unsloth/Qwen3-8B-bnb-4bit" \
     --finetuned "hf:unsloth/Qwen3-8B-bnb-4bit@models/tickettriage-lora"
-# busy Windows desktop? scripts/local_supervisor.ps1 waits for VRAM and runs both
-# rented GPU instead: bash scripts/runpod_run.sh (optional, ~$2 on an RTX 4090)
-
-# 3. Serve locally
-ollama create tickettriage -f models/gguf/Modelfile
-TRIAGE_BACKEND="ollama:tickettriage" uvicorn tickettriage.api:app
-curl -X POST localhost:8000/triage -H 'Content-Type: application/json' \
-     -d '{"ticket": "I was charged twice and I am furious"}'
-# → {"intent": "payment_issue", "priority": "urgent", "priority_reason": ..., "draft_reply": ...}
-
-# 4. Demo → HF Spaces
-python scripts/deploy_space.py --space <you>/tickettriage-lora
 ```
 
-### Eval design notes
+On a busy Windows desktop, `scripts/local_supervisor.ps1` waits for free VRAM and runs both steps. To use a rented GPU, `bash scripts/runpod_run.sh` runs the whole pipeline unattended.
 
-- **Held-out test set**: 216 tickets (8 per intent) split off *before* training-example
-  construction; a test assertion guards against leakage.
-- **Reply quality (free, default)**: ROUGE-L and token-F1 against the dataset's reference
-  reply, plus placeholder fidelity (does the reply keep `{{Order Number}}`-style slots
-  instead of inventing concrete details?). Similarity to a single reference is a blunt
-  instrument — a good reply worded differently scores lower than a mediocre parrot — but
-  it is deterministic, costs nothing, and is a fair *relative* signal between two models
-  on identical tickets.
-- **LLM judge (optional, off by default)**: `scripts/run_eval.py --judge` adds a blind
-  Claude judge with a fixed anchored 1–5 rubric via structured outputs. It needs a paid
-  API key, so it is never required and no number in this README depends on it.
-- **Cost**: both models are 8B on identical hardware, so $/ticket = latency × GPU rate.
-- **MMLU-lite**: 24 bundled multiple-choice questions — a smoke alarm for gross capability
-  regressions (format collapse, catastrophic forgetting), not a benchmark.
+**3. Serve locally**
 
-## CI
+```bash
+python scripts/export_gguf.py
+ollama create tickettriage -f models/gguf/Modelfile
+TRIAGE_BACKEND="ollama:tickettriage" uvicorn tickettriage.api:app
+```
 
-Lint (ruff) → unit tests (covering the eval harness, priority policy, data prep,
-API) → offline data-prep + training-config smoke tests → Docker build + `/triage`
-smoke test. Full training never runs in CI. All infra is free-tier: GitHub Actions
-(public repo), HF Spaces (CPU showcase mode), local GPU training.
+**4. Docker**
 
-## Dataset & license
+```bash
+docker build -t ticket-triage .
+docker run -p 8000:8000 ticket-triage
+```
 
-Training data derives from [bitext/Bitext-customer-support-llm-chatbot-training-dataset](https://huggingface.co/datasets/bitext/Bitext-customer-support-llm-chatbot-training-dataset)
-(CDLA-Sharing-1.0). Code is MIT.
+## API
+
+```bash
+curl -X POST localhost:8000/triage -H 'Content-Type: application/json' \
+     -d '{"ticket": "I was charged twice and I am furious"}'
+```
+
+```jsonc
+{
+  "intent": "payment_issue",
+  "priority": "urgent",
+  "priority_reason": "...",
+  "draft_reply": "..."
+}
+```
+
+## Project layout
+
+```
+scripts/
+  prepare_data.py     Bitext 27k to 1,215 curated examples (dedup, length filter,
+                      class balance) plus 216 held-out test tickets
+  train.py            QLoRA training with completions-only loss and early stopping
+  run_eval.py         Before/after evaluation: metrics, latency, cost, MMLU-lite
+  export_gguf.py      Merge adapter, export GGUF q4_k_m, write Ollama Modelfile
+  runpod_run.sh       Unattended train + eval on a rented GPU
+  local_supervisor.ps1  Wait for free VRAM, then train + eval (Windows)
+src/tickettriage/
+  prompts.py          Shared system prompt and task templates
+  priority.py         Rule-based priority policy
+  inference.py        Model backends (Hugging Face, Ollama)
+  api.py              FastAPI service
+  eval/               Classification, reply and capability metrics, report writer
+app/                  Gradio demo and static showcase page
+data/                 train / val / test JSONL
+results/              eval_report.md and raw eval_results.json
+tests/                Unit tests for metrics, data prep, priority policy and API
+```
+
+## Limitations
+
+Stated plainly, because they are the honest next steps:
+
+- **Synthetic, templated data.** Bitext tickets are generated, so these scores are likely easier than real support traffic. Results on real tickets should be measured separately.
+- **No classical baseline yet.** A TF-IDF plus linear model on the same 216 tickets would show how much of the gain truly needs an 8B model.
+- **Priority is policy agreement, not ground truth.** Labels come from rules, and the model under-applies the urgency bump when urgency is implied rather than stated.
+- **Small test set.** At 8 tickets per intent, one ticket moves accuracy by about 0.5 points. Confidence intervals would firm up the headline numbers.
+- **Latency is an upper bound.** It was measured with Hugging Face transformers on a shared 8 GB desktop GPU, not an optimized serving stack such as vLLM.
+- **MMLU-lite is a smoke test.** 24 questions cannot rule out subtle capability loss.
+
+## Credits
+
+**Original project:** [add the link to the original TicketTriage-LoRA repository here]. The training pipeline, evaluation harness and results come from that project, and its license and copyright notice are kept in [LICENSE](LICENSE).
+
+**Dataset:** [Bitext customer-support LLM chatbot training dataset](https://huggingface.co/datasets/bitext/Bitext-customer-support-llm-chatbot-training-dataset) (CDLA-Sharing-1.0).
+
+## Author
+
+**Mymudh** · [github.com/Mymudh](https://github.com/Mymudh)
+
+## License
+
+Code is MIT. See [LICENSE](LICENSE). The training data keeps its own license, CDLA-Sharing-1.0.
