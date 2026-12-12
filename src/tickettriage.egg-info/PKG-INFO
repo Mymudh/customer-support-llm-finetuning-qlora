@@ -1,0 +1,24 @@
+Metadata-Version: 2.4
+Name: tickettriage
+Version: 0.1.0
+Summary: TicketTriage-LoRA: QLoRA fine-tuned LLM for support ticket classification + response drafting, with a rigorous before/after eval
+Requires-Python: >=3.11
+License-File: LICENSE
+Requires-Dist: pydantic>=2.7
+Requires-Dist: huggingface_hub>=0.23
+Provides-Extra: serve
+Requires-Dist: fastapi>=0.111; extra == "serve"
+Requires-Dist: uvicorn>=0.30; extra == "serve"
+Requires-Dist: httpx>=0.27; extra == "serve"
+Provides-Extra: eval
+Requires-Dist: anthropic>=0.116; extra == "eval"
+Requires-Dist: httpx>=0.27; extra == "eval"
+Provides-Extra: demo
+Requires-Dist: gradio>=4.40; extra == "demo"
+Provides-Extra: dev
+Requires-Dist: pytest>=8.0; extra == "dev"
+Requires-Dist: ruff>=0.5; extra == "dev"
+Requires-Dist: fastapi>=0.111; extra == "dev"
+Requires-Dist: httpx>=0.27; extra == "dev"
+Requires-Dist: anthropic>=0.116; extra == "dev"
+Dynamic: license-file
