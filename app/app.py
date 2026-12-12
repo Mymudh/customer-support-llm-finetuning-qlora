@@ -9,6 +9,7 @@ from google import genai
 from google.genai import types
 
 ROOT = Path(__file__).resolve().parent.parent
+
 load_dotenv(ROOT / ".env")
 
 RESULTS_PATH = ROOT / "results" / "eval_results.json"
@@ -21,7 +22,9 @@ def load_results():
         return None
 
     try:
-        return json.loads(RESULTS_PATH.read_text(encoding="utf-8"))
+        return json.loads(
+            RESULTS_PATH.read_text(encoding="utf-8")
+        )
     except (json.JSONDecodeError, OSError):
         return None
 
@@ -41,7 +44,7 @@ def scores_markdown(results):
     metrics = [
         ("Intent accuracy", "classification", "accuracy", ".1%"),
         ("Intent macro-F1", "classification", "macro_f1", ".3f"),
-        ("Priority accuracy", "priority", "accuracy", ".1%"),
+        ("Priority accuracy", "priority", "accuracy", ".1%")
     ]
 
     for label, section, metric, fmt in metrics:
@@ -56,10 +59,12 @@ def scores_markdown(results):
     base_reply = base.get("reply_metrics", {})
     ft_reply = ft.get("reply_metrics", {})
 
-    for label, metric, fmt in [
+    reply_metrics = [
         ("Reply ROUGE-L", "rouge_l", ".3f"),
         ("Placeholder fidelity", "placeholder_fidelity", ".1%")
-    ]:
+    ]
+
+    for label, metric, fmt in reply_metrics:
         b = base_reply.get(metric)
         f = ft_reply.get(metric)
 
@@ -82,10 +87,10 @@ def triage_with_gemini(ticket):
     api_key = os.getenv("GEMINI_API_KEY")
 
     if not api_key:
-        raise ValueError("GEMINI_API_KEY is missing from .env")
+        raise ValueError("GEMINI_API_KEY is not configured.")
 
     if not GEMINI_MODEL:
-        raise ValueError("GEMINI_MODEL is missing from .env")
+        raise ValueError("GEMINI_MODEL is not configured.")
 
     client = genai.Client(api_key=api_key)
 
@@ -105,7 +110,7 @@ Rules:
 - Do not invent customer information.
 - Do not claim an issue has been resolved.
 - Preserve placeholders when necessary.
-- Keep replies professional and concise.
+- Keep replies professional and helpful.
 - Return valid JSON only.
 """
 
@@ -115,6 +120,7 @@ Analyze this customer support ticket:
 {ticket}
 
 Return JSON using exactly these keys:
+
 {{
     "intent": "string",
     "priority": "Low, Medium, High, or Critical",
@@ -148,10 +154,19 @@ Return JSON using exactly these keys:
     ]
 
     for field in required_fields:
-        if not isinstance(result.get(field), str) or not result[field].strip():
-            raise ValueError(f"Gemini returned an invalid {field} field.")
+        value = result.get(field)
 
-    allowed_priorities = ["Low", "Medium", "High", "Critical"]
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError(
+                f"Gemini returned an invalid {field} field."
+            )
+
+    allowed_priorities = [
+        "Low",
+        "Medium",
+        "High",
+        "Critical"
+    ]
 
     priority = result["priority"].strip().capitalize()
 
@@ -167,19 +182,19 @@ def format_triage(result):
     return f"""
 ### Ticket Analysis
 
-**Intent:** `{result['intent']}`
+**Intent:** `{result["intent"]}`
 
-**Priority:** `{result['priority']}`
+**Priority:** `{result["priority"]}`
 
-**Priority Reason:** {result['priority_reason']}
+**Priority Reason:** {result["priority_reason"]}
 
-**Department:** {result['department']}
+**Department:** {result["department"]}
 
 ---
 
 ### Suggested Customer Reply
 
-{result['draft_reply']}
+{result["draft_reply"]}
 """
 
 
@@ -197,10 +212,13 @@ def run(ticket):
         return format_triage(result)
 
     except json.JSONDecodeError:
-        return "Error: Gemini returned invalid JSON. Please try again."
+        return "### Inference Error\n\nGemini returned invalid JSON. Please try again."
 
     except Exception as error:
-        return f"### Inference Error\n\n{type(error).__name__}: {error}"
+        return (
+            f"### Inference Error\n\n"
+            f"{type(error).__name__}: {error}"
+        )
 
 
 def build_app():
@@ -273,4 +291,12 @@ with Gemini-powered live ticket inference.
 
 
 if __name__ == "__main__":
-    build_app().queue().launch()
+    port = int(os.environ.get("PORT", 10000))
+
+    demo = build_app()
+
+    demo.queue().launch(
+        server_name="0.0.0.0",
+        server_port=port,
+        share=False
+    )
