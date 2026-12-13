@@ -182,7 +182,6 @@ button{font:inherit;cursor:pointer}
 .result-panel p{margin:8px 0}
 .result-panel h2,.result-panel h3{margin:12px 0 8px}
 .result-panel ul,.result-panel ol{padding-left:24px}
-
 .result-panel code{
     background:#172033;
     padding:2px 5px;
@@ -217,13 +216,6 @@ button{font:inherit;cursor:pointer}
     font-weight:700;
     font-size:18px;
     margin:22px 0 12px;
-}
-
-.example-category{
-    color:#a8b4c7;
-    font-size:13px;
-    font-weight:700;
-    margin:17px 0 9px;
 }
 
 .chips{
@@ -418,7 +410,6 @@ footer{
         </div>
 
     </div>
-
 </section>
 
 <button class="analyze" id="analyzeButton">
@@ -446,9 +437,17 @@ footer{
 
 <div class="examples-title">☷ Examples</div>
 
-<div class="example-category">🔐 Account Security & Privacy</div>
-
 <div class="chips">
+
+<button class="chip" data-ticket="I cannot log into my account.">I cannot log into my account.</button>
+
+<button class="chip" data-ticket="I was charged twice for order 5531.">I was charged twice for order 5531.</button>
+
+<button class="chip" data-ticket="My package has not arrived yet.">My package has not arrived yet.</button>
+
+<button class="chip" data-ticket="I want to cancel my recent purchase.">I want to cancel my recent purchase.</button>
+
+<button class="chip" data-ticket="My account has been locked and I need urgent help.">My account has been locked.</button>
 
 <button class="chip" data-ticket="Someone else is accessing my account without my permission.">Someone is using my account.</button>
 
@@ -456,99 +455,49 @@ footer{
 
 <button class="chip" data-ticket="My account password was changed without my permission.">My password was changed.</button>
 
-<button class="chip" data-ticket="I cannot access my account because someone changed my login credentials.">My account has been hacked.</button>
+<button class="chip" data-ticket="Someone made a purchase using my account without authorization.">Unauthorized purchase.</button>
 
 <button class="chip" data-ticket="I received a suspicious OTP that I did not request.">Suspicious OTP received.</button>
 
-<button class="chip" data-ticket="I want to secure my account and log out all other devices.">Secure my account.</button>
+<button class="chip" data-ticket="I noticed an unknown transaction in my bank statement.">Suspicious transaction.</button>
 
-<button class="chip" data-ticket="Someone made a purchase using my account without authorization.">Unauthorized purchase.</button>
-
-<button class="chip" data-ticket="My personal information may have been accessed by someone else.">Personal data security concern.</button>
-
-<button class="chip" data-ticket="I received an email asking me to verify my account through a suspicious link.">Suspicious email or phishing.</button>
-
-<button class="chip" data-ticket="My account has been locked after several failed login attempts.">Account locked.</button>
-
-</div>
-
-<div class="example-category">💳 Payments, Billing & Refunds</div>
-
-<div class="chips">
-
-<button class="chip" data-ticket="I was charged twice for order 5531.">I was charged twice.</button>
+<button class="chip" data-ticket="I received a phishing email asking for my account credentials.">Phishing email received.</button>
 
 <button class="chip" data-ticket="My payment failed but the amount was deducted from my bank account.">Payment failed but money deducted.</button>
 
 <button class="chip" data-ticket="I have not received my refund after returning the product.">Refund not received.</button>
 
-<button class="chip" data-ticket="I noticed an unauthorized transaction on my account.">Unauthorized transaction.</button>
-
-<button class="chip" data-ticket="I want to request a refund for my recent purchase.">Request a refund.</button>
+<button class="chip" data-ticket="I want to dispute an unauthorized transaction.">Report financial fraud.</button>
 
 <button class="chip" data-ticket="My subscription payment was deducted twice this month.">Duplicate subscription charge.</button>
 
-<button class="chip" data-ticket="The invoice contains an incorrect amount.">Incorrect invoice.</button>
-
-</div>
-
-<div class="example-category">📦 Orders & Delivery</div>
-
-<div class="chips">
-
-<button class="chip" data-ticket="My package has not arrived yet.">My package has not arrived.</button>
+<button class="chip" data-ticket="I received a damaged product and would like a replacement.">Damaged product received.</button>
 
 <button class="chip" data-ticket="My order shows delivered but I have not received it.">Order marked delivered but missing.</button>
 
-<button class="chip" data-ticket="I received a damaged product and would like a replacement.">Damaged product received.</button>
-
 <button class="chip" data-ticket="I received the wrong item in my order.">Wrong product delivered.</button>
-
-<button class="chip" data-ticket="I want to cancel my recent purchase.">Cancel my purchase.</button>
 
 <button class="chip" data-ticket="I want to change my delivery address for an existing order.">Change delivery address.</button>
 
 <button class="chip" data-ticket="My order is delayed and I need an updated delivery date.">Delayed delivery.</button>
 
-</div>
-
-<div class="example-category">👤 Account & Login Issues</div>
-
-<div class="chips">
-
-<button class="chip" data-ticket="I cannot log into my account.">Cannot log in.</button>
-
 <button class="chip" data-ticket="I forgot my password and need help resetting it.">Forgot password.</button>
 
-<button class="chip" data-ticket="I cannot access my registered email address.">Cannot access registered email.</button>
+<button class="chip" data-ticket="I am not receiving the verification code on my registered phone number.">OTP not received.</button>
 
 <button class="chip" data-ticket="My account has been suspended and I need assistance.">Account suspended.</button>
 
-<button class="chip" data-ticket="I want to update my registered phone number.">Update phone number.</button>
-
-<button class="chip" data-ticket="I am not receiving the verification code.">OTP not received.</button>
-
-</div>
-
-<div class="example-category">🛠️ Technical Support</div>
-
-<div class="chips">
+<button class="chip" data-ticket="I cannot access my registered email address.">Email access problem.</button>
 
 <button class="chip" data-ticket="The application crashes whenever I try to open it.">Application keeps crashing.</button>
 
-<button class="chip" data-ticket="The website is loading very slowly.">Website is slow.</button>
+<button class="chip" data-ticket="The website is loading very slowly.">Website performance issue.</button>
 
 <button class="chip" data-ticket="I cannot upload documents to my account.">Document upload problem.</button>
 
-<button class="chip" data-ticket="The checkout page is not working.">Checkout page not working.</button>
+<button class="chip" data-ticket="The checkout page is not working.">Checkout error.</button>
 
-<button class="chip" data-ticket="I am receiving an unexpected error while using the application.">Unexpected application error.</button>
-
-</div>
-
-<div class="example-category">📋 Subscription & Other Requests</div>
-
-<div class="chips">
+<button class="chip" data-ticket="I am receiving an unexpected server error while using the application.">Server error.</button>
 
 <button class="chip" data-ticket="I want to cancel my subscription before the next billing cycle.">Cancel subscription.</button>
 
@@ -559,6 +508,16 @@ footer{
 <button class="chip" data-ticket="I would like to speak with a human customer support representative.">Request human support.</button>
 
 <button class="chip" data-ticket="I want to submit a complaint about the service I received.">Submit a complaint.</button>
+
+<button class="chip" data-ticket="My personal information may have been accessed by someone else.">Personal data security concern.</button>
+
+<button class="chip" data-ticket="I suspect someone has created an account using my personal information.">Identity theft concern.</button>
+
+<button class="chip" data-ticket="I am unable to download my purchase invoice.">Invoice download issue.</button>
+
+<button class="chip" data-ticket="I want to update my registered mobile number.">Update mobile number.</button>
+
+<button class="chip" data-ticket="I received a product that is different from the one shown on the website.">Product mismatch.</button>
 
 </div>
 
@@ -609,6 +568,8 @@ function getReplySettings(){
     };
 }
 
+/* Evaluation metrics */
+
 async function loadMetrics(){
     try{
         const response = await fetch(
@@ -621,7 +582,6 @@ async function loadMetrics(){
         }
 
         const data = await response.json();
-
         const base = data.base;
         const fine = data.finetuned;
 
@@ -680,7 +640,7 @@ document.querySelectorAll("[data-ticket]").forEach(button=>{
     });
 });
 
-/* Safe output formatting */
+/* Safe Markdown rendering */
 
 function escapeHTML(value){
     return String(value).replace(/[&<>"']/g,character=>({
@@ -694,12 +654,10 @@ function escapeHTML(value){
 
 function inlineMarkdown(value){
     let text = escapeHTML(value);
-
     text = text.replace(/`([^`]+)`/g,"<code>$1</code>");
     text = text.replace(/\*\*(.*?)\*\*/g,"<strong>$1</strong>");
     text = text.replace(/__(.*?)__/g,"<strong>$1</strong>");
     text = text.replace(/\*(.*?)\*/g,"<em>$1</em>");
-
     return text;
 }
 
@@ -836,7 +794,7 @@ function splitGeminiOutput(value){
     };
 }
 
-/* Loading animation */
+/* Compact loading animation */
 
 let loadingTimer = null;
 let loadingStartTime = 0;
@@ -853,9 +811,7 @@ function showLoading(){
     }
 
     overlay.classList.add("active");
-
     loadingStartTime = Date.now();
-
     loadingText.textContent = "processing | 0.0s";
 
     loadingTimer = setInterval(()=>{
@@ -864,7 +820,6 @@ function showLoading(){
 
         loadingText.textContent =
         `processing | ${elapsed}s`;
-
     },100);
 }
 
@@ -879,15 +834,13 @@ function hideLoading(){
     }
 }
 
-/* Analyze ticket */
+/* Ticket analysis */
 
 async function analyzeTicket(){
     const ticket = ticketInput.value.trim();
 
     if(!ticket){
-        statusText.textContent =
-        "Please enter a support ticket.";
-
+        statusText.textContent = "Please enter a support ticket.";
         ticketInput.focus();
         return;
     }
@@ -928,9 +881,7 @@ async function analyzeTicket(){
         const startData = await startResponse.json();
 
         if(!startData.event_id){
-            throw new Error(
-                "Backend did not return an event ID."
-            );
+            throw new Error("Backend did not return an event ID.");
         }
 
         const eventResponse = await fetch(
@@ -940,9 +891,7 @@ async function analyzeTicket(){
         );
 
         if(!eventResponse.ok){
-            throw new Error(
-                "Could not retrieve the analysis result."
-            );
+            throw new Error("Could not retrieve the analysis result.");
         }
 
         const eventText = await eventResponse.text();
@@ -952,15 +901,11 @@ async function analyzeTicket(){
             .filter(line=>line.startsWith("data:"));
 
         if(!dataLines.length){
-            throw new Error(
-                "The backend returned no result."
-            );
+            throw new Error("The backend returned no result.");
         }
 
         const payload = JSON.parse(
-            dataLines[dataLines.length-1]
-            .slice(5)
-            .trim()
+            dataLines[dataLines.length-1].slice(5).trim()
         );
 
         if(payload&&payload.error){
@@ -979,17 +924,12 @@ async function analyzeTicket(){
         markdownToHTML(parts.reply);
 
         resultSection.hidden = false;
+        statusText.textContent = "Ticket analyzed successfully.";
 
-        statusText.textContent =
-        "Ticket analyzed successfully.";
-
-        console.log(
-            "Selected response settings:",
-            settings
-        );
+        console.log("Selected response settings:",settings);
 
     }catch(error){
-        console.error(error);
+        console.error("Ticket analysis error:",error);
 
         statusText.textContent =
         "Unable to analyze ticket. "+
@@ -998,34 +938,24 @@ async function analyzeTicket(){
 
     }finally{
         hideLoading();
-
         analyzeButton.disabled = false;
         analyzeButton.textContent = "Analyze Ticket";
     }
 }
 
-analyzeButton.addEventListener(
-    "click",
-    analyzeTicket
-);
+analyzeButton.addEventListener("click",analyzeTicket);
 
 /* Copy reply */
 
-document
-.getElementById("copyReplyButton")
-.addEventListener("click",async()=>{
+document.getElementById("copyReplyButton").addEventListener("click",async()=>{
     const text = replyResult.innerText.trim();
 
-    if(!text){
-        return;
-    }
+    if(!text)return;
 
     try{
         await navigator.clipboard.writeText(text);
 
-        const button =
-        document.getElementById("copyReplyButton");
-
+        const button = document.getElementById("copyReplyButton");
         button.textContent = "✓ Copied";
 
         setTimeout(()=>{
@@ -1033,16 +963,13 @@ document
         },1800);
 
     }catch(error){
-        statusText.textContent =
-        "Unable to copy. Please copy manually.";
+        statusText.textContent = "Unable to copy. Please copy manually.";
     }
 });
 
 /* Regenerate */
 
-document
-.getElementById("regenerateButton")
-.addEventListener("click",()=>{
+document.getElementById("regenerateButton").addEventListener("click",()=>{
     if(lastTicket){
         ticketInput.value = lastTicket;
         analyzeTicket();
@@ -1052,10 +979,7 @@ document
 /* Keyboard shortcut */
 
 ticketInput.addEventListener("keydown",event=>{
-    if(
-        (event.ctrlKey||event.metaKey)&&
-        event.key==="Enter"
-    ){
+    if((event.ctrlKey||event.metaKey)&&event.key==="Enter"){
         analyzeTicket();
     }
 });
@@ -1063,17 +987,11 @@ ticketInput.addEventListener("keydown",event=>{
 loadMetrics();
 </script>
 
-<div class="loading-overlay"
-     id="loadingOverlay"
-     aria-live="polite">
-
+<div class="loading-overlay" id="loadingOverlay" aria-live="polite">
     <div class="loading-content">
         <div class="loading-spinner"></div>
-        <div class="loading-text" id="loadingText">
-            processing | 0.0s
-        </div>
+        <div class="loading-text" id="loadingText">processing | 0.0s</div>
     </div>
-
 </div>
 
 </body>
