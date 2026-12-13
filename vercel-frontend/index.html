@@ -2,408 +2,390 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>TicketTriage-LoRA</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TicketTriage-LoRA | AI Support Dashboard</title>
 
 <style>
 :root{
-    --bg:#0b0f19;
-    --card:#151b29;
-    --input:#263244;
-    --text:#f1f5f9;
-    --muted:#94a3b8;
-    --accent:#5145e5;
-    --border:#334155;
-    --green:#22c55e;
+  --bg:#0b0f19;
+  --panel:#151b29;
+  --input:#374151;
+  --text:#f8fafc;
+  --muted:#a8b4c7;
+  --accent:#5145e5;
+  --border:#334155;
+  --green:#22c55e;
 }
 *{box-sizing:border-box}
+html{scroll-behavior:smooth}
 body{
-    margin:0;
-    background:var(--bg);
-    color:var(--text);
-    font:15px/1.55 Arial,Helvetica,sans-serif;
-    padding:18px 20px 35px;
+  margin:0;
+  padding:24px 22px 32px;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,Helvetica,sans-serif;
+  font-size:15px;
 }
-.container{max-width:1200px;margin:auto}
-h1{font-size:25px;margin:0 0 8px}
-h2{font-size:17px;margin:18px 0 10px}
-.subtitle{color:var(--muted);line-height:1.6;margin-bottom:16px}
-.card{margin-top:18px}
-table{border-collapse:collapse;font-size:13px;min-width:400px}
-th,td{
-    text-align:left;
-    padding:7px 10px;
-    border:1px solid var(--border);
+.container{width:min(100%,1180px);margin:0 auto}
+h1{font-size:29px;margin:0 0 12px;font-weight:700}
+h2{font-size:19px;margin:0 0 16px}
+.subtitle{color:var(--muted);line-height:1.65;margin:0 0 8px}
+.card{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:18px;
+  margin-top:20px;
 }
-th{background:#202a3b}
-.better{font-weight:bold;color:var(--green)}
-.note{font-size:12px;color:var(--muted);line-height:1.6}
+.metrics-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:440px;font-size:14px}
+th,td{padding:10px 12px;text-align:left;border:1px solid var(--border)}
+th{background:#202a3b;font-weight:700}
+.good{font-weight:700;color:#fff}
+.note{font-size:13px;color:var(--muted);line-height:1.55;margin:12px 0 0}
+.backend{font-size:13px;color:var(--muted);margin:15px 0 0}
+.backend strong{color:var(--text)}
+.ticket-label{
+  display:inline-block;
+  background:var(--accent);
+  border-radius:5px;
+  padding:5px 9px;
+  margin-bottom:9px;
+  font-weight:700;
+  font-size:13px;
+}
+.ticket-box{background:#202a3b;padding:10px;border-radius:6px}
 textarea{
-    width:100%;
-    min-height:110px;
-    resize:vertical;
-    padding:12px;
-    border:1px solid var(--border);
-    border-radius:5px;
-    background:var(--input);
-    color:white;
-    font:14px Arial,sans-serif;
+  display:block;
+  width:100%;
+  min-height:125px;
+  resize:vertical;
+  padding:14px;
+  border:0;
+  border-radius:5px;
+  outline:1px solid transparent;
+  background:var(--input);
+  color:#fff;
+  font:15px Arial,Helvetica,sans-serif;
 }
-textarea:focus{outline:2px solid var(--accent)}
-button{
-    background:var(--accent);
-    color:white;
-    border:0;
-    border-radius:5px;
-    padding:10px 16px;
-    font-weight:bold;
-    cursor:pointer;
+textarea:focus{outline-color:#818cf8}
+button{font:inherit;cursor:pointer}
+.analyze{
+  display:block;
+  width:100%;
+  margin-top:12px;
+  padding:13px 16px;
+  border:0;
+  border-radius:6px;
+  background:var(--accent);
+  color:#fff;
+  font-weight:700;
+  font-size:15px;
+  transition:opacity .2s;
 }
-button:disabled{opacity:.6;cursor:wait}
-.analyze{width:100%;margin-top:10px}
-#status{margin-top:10px}
-.hidden{display:none!important}
-.result-section{margin-top:12px}
-.result-block{
-    line-height:1.7;
-    overflow-wrap:anywhere;
+.analyze:hover{filter:brightness(1.1)}
+.analyze:disabled{opacity:.65;cursor:wait}
+.status{min-height:0;margin:10px 0 0;color:var(--muted);font-size:13px}
+.loading{display:inline-flex;align-items:center;gap:9px}
+.spinner{
+  width:15px;height:15px;border:2px solid #64748b;
+  border-top-color:#a5b4fc;border-radius:50%;
+  display:inline-block;animation:spin .8s linear infinite
 }
-.result-block h3{
-    font-size:16px;
-    margin:12px 0;
+@keyframes spin{to{transform:rotate(360deg)}}
+.result-section{margin-top:18px}
+.result-panel{
+  background:#263244;
+  border-radius:7px;
+  padding:17px 18px;
+  line-height:1.75;
+  overflow-wrap:anywhere;
+  white-space:pre-wrap;
 }
-.result-block p{margin:9px 0}
-.result-block strong{font-weight:700}
-.result-block code{
-    background:#202a3b;
-    padding:2px 4px;
-    border-radius:3px;
-    font-size:12px;
-}
-.result-block hr{
-    border:0;
-    border-top:1px solid var(--border);
-    margin:22px 0;
-}
-.reply{
-    margin-top:18px;
-    padding-top:14px;
-    border-top:1px solid var(--border);
-}
-.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.result-divider{border:0;border-top:1px solid var(--border);margin:22px 0}
+.examples-title{font-weight:700;margin:16px 0 9px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{
-    background:transparent;
-    border:1px solid var(--border);
-    color:#c7d2fe;
-    padding:7px 10px;
-    border-radius:5px;
-    font-size:12px;
+  background:transparent;
+  color:#e2e8f0;
+  border:1px solid var(--border);
+  border-radius:6px;
+  padding:8px 11px;
+  font-size:13px;
 }
-.chip:hover{background:#202a3b}
-footer{
-    text-align:center;
-    margin-top:22px;
-    color:var(--muted);
-    font-size:12px;
-}
+.chip:hover{background:#202a3b;border-color:#64748b}
+footer{text-align:center;color:var(--muted);font-size:13px;margin:26px 0 0}
 @media(max-width:650px){
-    body{padding:15px 12px}
-    h1{font-size:22px}
-    table{font-size:12px}
-    th,td{padding:6px}
+  body{padding:18px 12px 26px}
+  h1{font-size:24px}
+  .card{padding:14px}
+  th,td{padding:8px;font-size:12px}
+  textarea{min-height:115px}
 }
 </style>
 </head>
 
 <body>
-<div class="container">
+<main class="container">
 
-<h1>🎫 TicketTriage-LoRA</h1>
+<header>
+  <h1>🎫 TicketTriage-LoRA</h1>
+  <p class="subtitle">AI-powered customer support ticket classification and automated response generation.</p>
+  <p class="subtitle">QLoRA + DoRA fine-tuned Qwen3-8B evaluation results with Gemini-powered live ticket inference.</p>
+</header>
 
-<p class="subtitle">
-AI-powered customer support ticket classification and automated response generation.
-<br>
-QLoRA + DoRA fine-tuned Qwen3-8B evaluation results with Gemini-powered live ticket inference.
-</p>
+<section class="card">
+  <h2>Evaluation Metrics</h2>
+  <div class="metrics-wrap">
+    <table id="metricsTable">
+      <thead>
+        <tr><th>Metric</th><th>Base</th><th>Fine-tuned</th></tr>
+      </thead>
+      <tbody>
+        <tr><td colspan="3">Loading evaluation results...</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note" id="evaluationNote"></p>
+</section>
 
-<div class="card">
-<h2>Evaluation Metrics</h2>
+<p class="backend"><strong>Live Inference Backend:</strong> Gemini API</p>
 
-<div style="overflow-x:auto">
-<table id="metrics">
-<tbody>
-<tr><td>Loading evaluation results...</td></tr>
-</tbody>
-</table>
-</div>
+<section class="ticket-section">
+  <h2 style="margin:18px 0 12px">Submit a Support Ticket</h2>
 
-<p class="note" id="evaluationNote"></p>
-<p class="note">
-Live Inference Backend: Gemini API
-</p>
-</div>
+  <div class="ticket-box">
+    <label class="ticket-label" for="ticketInput">Support Ticket</label>
+    <textarea id="ticketInput" placeholder="Example: I was charged twice for my order. Please help me."></textarea>
+  </div>
 
-<div class="card">
-<h2>Submit a Support Ticket</h2>
+  <button class="analyze" id="analyzeButton">Analyze Ticket</button>
 
-<textarea id="ticket" placeholder="Example: I was charged twice for my order. Please help me."></textarea>
+  <p class="status" id="status" role="status" aria-live="polite"></p>
 
-<button class="analyze" id="analyzeBtn" onclick="analyzeTicket()">
-Analyze Ticket
-</button>
+  <section class="result-section" id="resultSection" hidden>
+    <h2>Ticket Analysis</h2>
+    <div class="result-panel" id="analysisResult"></div>
 
-<p id="status" class="note"></p>
+    <hr class="result-divider">
 
-<div id="resultSection" class="result-section hidden">
-<h2>Ticket Analysis</h2>
-<div id="analysis" class="result-block"></div>
+    <h2>Suggested Customer Reply</h2>
+    <div class="result-panel" id="replyResult"></div>
+  </section>
 
-<div class="reply">
-<h2>Suggested Customer Reply</h2>
-<div id="customerReply" class="result-block"></div>
-</div>
-</div>
+  <div class="examples-title">☷ Examples</div>
 
-<div class="chips" id="examples">
-<button class="chip" onclick="useExample('I cannot log into my account.')">Cannot log into my account</button>
-<button class="chip" onclick="useExample('I was charged twice for order 5531.')">Double charge</button>
-<button class="chip" onclick="useExample('My package has not arrived yet.')">Package not delivered</button>
-<button class="chip" onclick="useExample('I want to cancel my recent purchase.')">Cancel purchase</button>
-<button class="chip" onclick="useExample('My account has been locked and I need urgent help.')">Locked account</button>
-</div>
-</div>
+  <div class="chips">
+    <button class="chip" data-ticket="I cannot log into my account.">I cannot log into my account.</button>
+    <button class="chip" data-ticket="I was charged twice for order 5531.">I was charged twice for order 5531.</button>
+    <button class="chip" data-ticket="My package has not arrived yet.">My package has not arrived yet.</button>
+    <button class="chip" data-ticket="I want to cancel my recent purchase.">I want to cancel my recent purchase.</button>
+    <button class="chip" data-ticket="My account has been locked and I need urgent help.">My account has been locked and I need urgent help.</button>
+  </div>
+</section>
 
-<footer>
-TicketTriage-LoRA · Gemini API · QLoRA · Gradio
-</footer>
+<footer>TicketTriage-LoRA · Gemini API · QLoRA · Gradio</footer>
 
-</div>
+</main>
 
 <script>
-const RENDER_URL =
-"https://customer-support-llm-finetuning-qlora.onrender.com";
+const RENDER_URL = "https://customer-support-llm-finetuning-qlora.onrender.com";
+
+const metricsTableBody = document.querySelector("#metricsTable tbody");
+const evaluationNote = document.getElementById("evaluationNote");
+const ticketInput = document.getElementById("ticketInput");
+const analyzeButton = document.getElementById("analyzeButton");
+const statusText = document.getElementById("status");
+const resultSection = document.getElementById("resultSection");
+const analysisResult = document.getElementById("analysisResult");
+const replyResult = document.getElementById("replyResult");
+
+function formatPercent(value){
+  return (Number(value) * 100).toFixed(1) + "%";
+}
+
+function formatNumber(value){
+  return Number(value).toFixed(3);
+}
 
 async function loadMetrics(){
-    const table = document.querySelector("#metrics tbody");
+  try{
+    const response = await fetch("./eval_results.json", {cache:"no-store"});
 
-    try{
-        const response = await fetch("./eval_results.json");
-
-        if(!response.ok){
-            throw new Error("Could not load evaluation results");
-        }
-
-        const data = await response.json();
-
-        const base = data.base;
-        const ft = data.finetuned;
-
-        const pct = value => (value * 100).toFixed(1) + "%";
-
-        const rows = [
-            ["Intent accuracy",pct(base.classification.accuracy),pct(ft.classification.accuracy)],
-            ["Intent macro-F1",base.classification.macro_f1.toFixed(3),ft.classification.macro_f1.toFixed(3)],
-            ["Priority accuracy",pct(base.priority.accuracy),pct(ft.priority.accuracy)],
-            ["Reply ROUGE-L",base.reply_metrics.rouge_l.toFixed(3),ft.reply_metrics.rouge_l.toFixed(3)],
-            ["Reply token-F1",base.reply_metrics.token_f1.toFixed(3),ft.reply_metrics.token_f1.toFixed(3)],
-            ["Placeholder fidelity",pct(base.reply_metrics.placeholder_fidelity),pct(ft.reply_metrics.placeholder_fidelity)]
-        ];
-
-        table.innerHTML =
-            "<tr><th>Metric</th><th>Base</th><th>Fine-tuned</th></tr>" +
-            rows.map(row => `
-                <tr>
-                    <td>${row[0]}</td>
-                    <td>${row[1]}</td>
-                    <td class="better">${row[2]}</td>
-                </tr>
-            `).join("");
-
-        document.getElementById("evaluationNote").textContent =
-            `Evaluation on ${data.n_test} held-out tickets. These are recorded model evaluation results, not Gemini results.`;
-
-    }catch(error){
-        table.innerHTML =
-            `<tr><td>Unable to load metrics: ${escapeHTML(error.message)}</td></tr>`;
-    }
-}
-
-function escapeHTML(value){
-    return String(value).replace(/[&<>"']/g,character => ({
-        "&":"&amp;",
-        "<":"&lt;",
-        ">":"&gt;",
-        '"':"&quot;",
-        "'":"&#39;"
-    })[character]);
-}
-
-function markdownToHTML(text){
-    const lines = escapeHTML(text).split(/\r?\n/);
-    let html = "";
-    let paragraph = [];
-
-    function flush(){
-        if(paragraph.length){
-            html += "<p>" + paragraph.join("<br>") + "</p>";
-            paragraph = [];
-        }
+    if(!response.ok){
+      throw new Error("HTTP " + response.status);
     }
 
-    for(const line of lines){
-        const trimmed = line.trim();
+    const data = await response.json();
+    const base = data.base;
+    const fine = data.finetuned;
 
-        if(!trimmed){
-            flush();
-            continue;
-        }
-
-        if(/^---+$/.test(trimmed)){
-            flush();
-            html += "<hr>";
-            continue;
-        }
-
-        if(trimmed.startsWith("### ")){
-            flush();
-            html += "<h3>" + inlineMarkdown(trimmed.slice(4)) + "</h3>";
-            continue;
-        }
-
-        if(trimmed.startsWith("## ")){
-            flush();
-            html += "<h3>" + inlineMarkdown(trimmed.slice(3)) + "</h3>";
-            continue;
-        }
-
-        paragraph.push(inlineMarkdown(trimmed));
+    if(!base || !fine){
+      throw new Error("Missing base or finetuned results.");
     }
 
-    flush();
-    return html;
+    const rows = [
+      ["Intent accuracy",formatPercent(base.classification.accuracy),formatPercent(fine.classification.accuracy)],
+      ["Intent macro-F1",formatNumber(base.classification.macro_f1),formatNumber(fine.classification.macro_f1)],
+      ["Priority accuracy",formatPercent(base.priority.accuracy),formatPercent(fine.priority.accuracy)],
+      ["Reply ROUGE-L",formatNumber(base.reply_metrics.rouge_l),formatNumber(fine.reply_metrics.rouge_l)],
+      ["Placeholder fidelity",formatPercent(base.reply_metrics.placeholder_fidelity),formatPercent(fine.reply_metrics.placeholder_fidelity)]
+    ];
+
+    metricsTableBody.innerHTML = rows.map(row =>
+      `<tr>
+        <td>${row[0]}</td>
+        <td>${row[1]}</td>
+        <td class="good">${row[2]}</td>
+      </tr>`
+    ).join("");
+
+    evaluationNote.textContent =
+      `Evaluation on ${data.n_test} held-out tickets. These are recorded model evaluation results, not Gemini results.`;
+
+  }catch(error){
+    metricsTableBody.innerHTML =
+      `<tr><td colspan="3">Unable to load evaluation metrics. Check that eval_results.json is in the same folder as this page.</td></tr>`;
+    evaluationNote.textContent = "";
+    console.error(error);
+  }
 }
 
-function inlineMarkdown(text){
-    return text
-        .replace(/\*\*(.*?)\*\*/g,"<strong>$1</strong>")
-        .replace(/`([^`]+)`/g,"<code>$1</code>");
+document.querySelectorAll("[data-ticket]").forEach(button => {
+  button.addEventListener("click", () => {
+    ticketInput.value = button.dataset.ticket;
+    ticketInput.focus();
+  });
+});
+
+function showOutput(value){
+  if(Array.isArray(value)){
+    return value.map(item =>
+      typeof item === "string" ? item : JSON.stringify(item,null,2)
+    ).join("\n\n");
+  }
+
+  if(typeof value === "string"){
+    return value;
+  }
+
+  return JSON.stringify(value,null,2);
 }
 
-function useExample(text){
-    document.getElementById("ticket").value = text;
-}
+function splitGeminiOutput(value){
+  const text = showOutput(value);
 
-function extractSections(text){
-    const analysisMarker = /(?:^|\n)\s*#{1,3}\s*Ticket Analysis\s*/i;
-    const replyMarker = /(?:^|\n)\s*#{1,3}\s*Suggested Customer Reply\s*/i;
+  const headingReply =
+    /(?:#{1,3}\s*)?(?:suggested customer reply|customer reply|reply)\s*:?\s*/i;
 
-    const analysisMatch = analysisMarker.exec(text);
-    const replyMatch = replyMarker.exec(text);
+  const match = headingReply.exec(text);
 
-    if(analysisMatch && replyMatch && replyMatch.index > analysisMatch.index){
-        return {
-            analysis:text.slice(
-                analysisMatch.index + analysisMatch[0].length,
-                replyMatch.index
-            ).trim(),
-            reply:text.slice(
-                replyMatch.index + replyMatch[0].length
-            ).trim()
-        };
-    }
-
+  if(match){
     return {
-        analysis:text,
-        reply:""
+      analysis:text.slice(0,match.index).trim() || "Analysis details were not provided.",
+      reply:text.slice(match.index + match[0].length).trim() || "No suggested reply was returned."
     };
+  }
+
+  return {
+    analysis:text,
+    reply:"The backend returned a combined result. See the analysis above for the complete response."
+  };
 }
 
 async function analyzeTicket(){
-    const ticket = document.getElementById("ticket").value.trim();
-    const button = document.getElementById("analyzeBtn");
-    const status = document.getElementById("status");
-    const resultSection = document.getElementById("resultSection");
+  const ticket = ticketInput.value.trim();
 
-    if(!ticket){
-        status.textContent = "Please enter a support ticket.";
-        return;
+  if(!ticket){
+    statusText.textContent = "Please enter a support ticket before analyzing.";
+    ticketInput.focus();
+    return;
+  }
+
+  analyzeButton.disabled = true;
+  analyzeButton.textContent = "Analyzing...";
+
+  statusText.innerHTML =
+    '<span class="loading"><span class="spinner"></span>Processing ticket...</span>';
+
+  resultSection.hidden = true;
+
+  try{
+    const startResponse = await fetch(
+      `${RENDER_URL}/gradio_api/call/run`,
+      {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({data:[ticket]})
+      }
+    );
+
+    if(!startResponse.ok){
+      throw new Error("Backend request failed (HTTP " + startResponse.status + ").");
     }
 
-    button.disabled = true;
-    button.textContent = "Analyzing...";
-    status.textContent = "Connecting to Gemini backend...";
-    resultSection.classList.add("hidden");
+    const startData = await startResponse.json();
 
-    try{
-        const response = await fetch(
-            RENDER_URL + "/gradio_api/call/run",
-            {
-                method:"POST",
-                headers:{"Content-Type":"application/json"},
-                body:JSON.stringify({data:[ticket]})
-            }
-        );
-
-        if(!response.ok){
-            throw new Error("Backend request failed: " + response.status);
-        }
-
-        const initialData = await response.json();
-
-        if(!initialData.event_id){
-            throw new Error("Backend did not return an event ID.");
-        }
-
-        const eventResponse = await fetch(
-            RENDER_URL + "/gradio_api/call/run/" + initialData.event_id
-        );
-
-        if(!eventResponse.ok){
-            throw new Error("Could not retrieve Gemini results.");
-        }
-
-        const eventText = await eventResponse.text();
-
-        const dataLines = eventText
-            .split(/\r?\n/)
-            .filter(line => line.startsWith("data:"));
-
-        if(!dataLines.length){
-            throw new Error("No result was returned by the backend.");
-        }
-
-        const output = JSON.parse(
-            dataLines[dataLines.length - 1].substring(5).trim()
-        );
-
-        let responseText = Array.isArray(output)
-            ? output.map(item => typeof item === "string" ? item : JSON.stringify(item)).join("\n\n")
-            : typeof output === "string"
-                ? output
-                : JSON.stringify(output,null,2);
-
-        const sections = extractSections(responseText);
-
-        document.getElementById("analysis").innerHTML =
-            markdownToHTML(sections.analysis);
-
-        document.getElementById("customerReply").innerHTML =
-            sections.reply
-                ? markdownToHTML(sections.reply)
-                : "<p>Customer reply was not provided separately by the backend.</p>";
-
-        resultSection.classList.remove("hidden");
-        status.textContent = "Ticket analyzed successfully.";
-
-    }catch(error){
-        status.textContent =
-            "Unable to analyze ticket: " + error.message +
-            ". Check the Render backend and its CORS configuration.";
-    }finally{
-        button.disabled = false;
-        button.textContent = "Analyze Ticket";
+    if(!startData.event_id){
+      throw new Error("The backend did not return an event ID.");
     }
+
+    const eventResponse = await fetch(
+      `${RENDER_URL}/gradio_api/call/run/${encodeURIComponent(startData.event_id)}`
+    );
+
+    if(!eventResponse.ok){
+      throw new Error("Could not retrieve the analysis result.");
+    }
+
+    const eventText = await eventResponse.text();
+
+    const dataLines = eventText
+      .split(/\r?\n/)
+      .filter(line => line.startsWith("data:"));
+
+    if(!dataLines.length){
+      throw new Error("The backend returned no result.");
+    }
+
+    const payload = JSON.parse(
+      dataLines[dataLines.length - 1].slice(5).trim()
+    );
+
+    if(payload && payload.error){
+      throw new Error(payload.error);
+    }
+
+    const output = Array.isArray(payload) ? payload[0] : payload;
+    const parts = splitGeminiOutput(output);
+
+    analysisResult.textContent = parts.analysis;
+    replyResult.textContent = parts.reply;
+
+    resultSection.hidden = false;
+    statusText.textContent = "Ticket analyzed successfully.";
+
+  }catch(error){
+    console.error("Ticket analysis error:",error);
+
+    statusText.textContent =
+      "Unable to analyze this ticket. " +
+      error.message +
+      " Please check that the Render backend is awake and available.";
+
+  }finally{
+    analyzeButton.disabled = false;
+    analyzeButton.textContent = "Analyze Ticket";
+  }
 }
+
+analyzeButton.addEventListener("click",analyzeTicket);
+
+ticketInput.addEventListener("keydown",event => {
+  if((event.ctrlKey || event.metaKey) && event.key === "Enter"){
+    analyzeTicket();
+  }
+});
 
 loadMetrics();
 </script>
