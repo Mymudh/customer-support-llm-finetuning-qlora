@@ -88,9 +88,13 @@ button{font:inherit;cursor:pointer}
 .status{min-height:0;margin:10px 0 0;color:var(--muted);font-size:13px}
 .loading{display:inline-flex;align-items:center;gap:9px}
 .spinner{
-  width:15px;height:15px;border:2px solid #64748b;
-  border-top-color:#a5b4fc;border-radius:50%;
-  display:inline-block;animation:spin .8s linear infinite
+  width:15px;
+  height:15px;
+  border:2px solid #64748b;
+  border-top-color:#a5b4fc;
+  border-radius:50%;
+  display:inline-block;
+  animation:spin .8s linear infinite
 }
 @keyframes spin{to{transform:rotate(360deg)}}
 .result-section{margin-top:18px}
@@ -133,39 +137,50 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin:26px 0 0}
   textarea{min-height:115px}
 }
 
-/* Render-style loading animation */
+/* Compact Render-style loading animation */
 .loading-overlay{
   position:fixed;
   inset:0;
   z-index:9999;
-  background:rgba(11,15,25,.78);
+  background:rgba(11,15,25,.48);
   display:none;
   align-items:center;
   justify-content:center;
 }
 .loading-overlay.active{display:flex}
 .loading-content{
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  gap:18px;
+  position:relative;
+  width:100%;
+  height:100%;
 }
 .loading-spinner{
-  width:25px;
-  height:25px;
-  border:3px solid transparent;
+  position:absolute;
+  left:50%;
+  top:44%;
+  width:16px;
+  height:16px;
+  margin-left:-8px;
+  border:2px solid transparent;
   border-top-color:#818cf8;
   border-right-color:#5145e5;
   border-radius:50%;
   animation:loadingRotate .8s linear infinite;
 }
 .loading-text{
+  position:absolute;
+  top:44%;
+  right:7%;
+  transform:translateY(-50%);
   color:#fff;
-  font-size:13px;
+  font-size:12px;
   font-family:monospace;
+  white-space:nowrap;
 }
 @keyframes loadingRotate{
   to{transform:rotate(360deg)}
+}
+@media(max-width:650px){
+  .loading-text{right:5%;font-size:11px}
 }
 </style>
 </head>
@@ -184,7 +199,11 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin:26px 0 0}
   <div class="metrics-wrap">
     <table id="metricsTable">
       <thead>
-        <tr><th>Metric</th><th>Base</th><th>Fine-tuned</th></tr>
+        <tr>
+          <th>Metric</th>
+          <th>Base</th>
+          <th>Fine-tuned</th>
+        </tr>
       </thead>
       <tbody>
         <tr><td colspan="3">Loading evaluation results...</td></tr>
@@ -255,7 +274,9 @@ function formatNumber(value){
 
 async function loadMetrics(){
   try{
-    const response = await fetch("./eval_results.json", {cache:"no-store"});
+    const response = await fetch("./eval_results.json", {
+      cache:"no-store"
+    });
 
     if(!response.ok){
       throw new Error("HTTP " + response.status);
@@ -373,6 +394,7 @@ function markdownToHTML(markdown){
     }
 
     const heading = line.match(/^(#{1,3})\s+(.+)$/);
+
     if(heading){
       flushParagraph();
       closeList();
@@ -386,6 +408,7 @@ function markdownToHTML(markdown){
 
     if(unordered || ordered){
       flushParagraph();
+
       const wantedType = unordered ? "ul" : "ol";
 
       if(listType !== wantedType){
@@ -431,7 +454,7 @@ function splitGeminiOutput(value){
   };
 }
 
-/* Loading animation and timer */
+/* Compact loading animation */
 let loadingTimer = null;
 let loadingStartTime = 0;
 
@@ -455,7 +478,6 @@ function showLoading(){
 
 function hideLoading(){
   const overlay = document.getElementById("loadingOverlay");
-
   overlay.classList.remove("active");
 
   if(loadingTimer){
@@ -477,10 +499,7 @@ async function analyzeTicket(){
   analyzeButton.textContent = "Analyzing...";
 
   showLoading();
-
-  statusText.innerHTML =
-    '<span class="loading"><span class="spinner"></span>Processing ticket...</span>';
-
+  statusText.textContent = "";
   resultSection.hidden = true;
 
   try{
