@@ -1,13 +1,312 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TicketTriage-LoRA</title>
-    <meta http-equiv="refresh" content="0; url=https://customer-support-llm-finetuning-qlora.onrender.com">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>TicketTriage-LoRA | AI Support Dashboard</title>
+
+<style>
+:root{
+    --bg:#0b0f19;
+    --card:#151b29;
+    --input:#263244;
+    --text:#f1f5f9;
+    --muted:#94a3b8;
+    --accent:#5145e5;
+    --border:#334155;
+    --green:#22c55e;
+}
+*{box-sizing:border-box}
+body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:Arial,Helvetica,sans-serif;
+    padding:35px 20px;
+}
+.container{max-width:1100px;margin:auto}
+h1{font-size:32px;margin-bottom:8px}
+.subtitle{color:var(--muted);line-height:1.6}
+.card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:22px;
+    margin-top:22px;
+}
+h2{font-size:19px;margin-top:0}
+table{width:100%;border-collapse:collapse}
+th,td{
+    text-align:left;
+    padding:13px;
+    border:1px solid var(--border);
+}
+th{background:#202a3b}
+.better{color:var(--green);font-weight:bold}
+.note{font-size:13px;color:var(--muted);line-height:1.6}
+textarea{
+    width:100%;
+    min-height:125px;
+    resize:vertical;
+    padding:15px;
+    border-radius:8px;
+    border:1px solid var(--border);
+    background:var(--input);
+    color:white;
+    font-size:15px;
+    font-family:inherit;
+}
+button{
+    background:var(--accent);
+    color:white;
+    border:0;
+    border-radius:7px;
+    padding:13px 22px;
+    font-size:15px;
+    font-weight:bold;
+    cursor:pointer;
+}
+button:disabled{opacity:.6;cursor:wait}
+.analyze{width:100%;margin-top:14px}
+.result{
+    white-space:pre-wrap;
+    overflow-wrap:anywhere;
+    background:var(--input);
+    padding:18px;
+    border-radius:8px;
+    line-height:1.7;
+}
+.hidden{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:15px}
+.chip{
+    background:#202a3b;
+    border:1px solid var(--border);
+    color:#c7d2fe;
+    padding:9px 12px;
+    border-radius:7px;
+    font-size:13px;
+}
+footer{
+    text-align:center;
+    margin-top:35px;
+    color:var(--muted);
+    font-size:13px;
+}
+@media(max-width:650px){
+    body{padding:20px 12px}
+    h1{font-size:25px}
+    .card{padding:15px}
+    th,td{padding:9px;font-size:13px}
+}
+</style>
 </head>
+
 <body>
-    <p>Opening TicketTriage-LoRA dashboard...</p>
-    <a href="https://customer-support-llm-finetuning-qlora.onrender.com">Open Dashboard</a>
+<div class="container">
+
+    <h1>🎫 TicketTriage-LoRA</h1>
+
+    <p class="subtitle">
+        AI-powered customer support ticket classification
+        and automated response generation.
+        <br>
+        QLoRA + DoRA fine-tuned Qwen3-8B evaluation results
+        with Gemini-powered live ticket inference.
+    </p>
+
+    <div class="card">
+        <h2>Evaluation Metrics</h2>
+        <div style="overflow-x:auto">
+            <table id="metrics">
+                <tbody>
+                    <tr><td>Loading evaluation results...</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="note" id="evaluationNote"></p>
+    </div>
+
+    <div class="card">
+        <h2>Submit a Support Ticket</h2>
+
+        <textarea id="ticket"
+        placeholder="Example: I was charged twice for my order. Please help me."></textarea>
+
+        <button class="analyze" id="analyzeBtn" onclick="analyzeTicket()">
+            Analyze Ticket
+        </button>
+
+        <p id="status" class="note"></p>
+
+        <div id="resultSection" class="hidden">
+            <h2>Gemini Triage Results</h2>
+            <div id="result" class="result"></div>
+        </div>
+
+        <div class="chips" id="examples">
+            <button class="chip" onclick="useExample('I cannot log into my account.')">
+                Cannot log into my account
+            </button>
+
+            <button class="chip" onclick="useExample('I was charged twice for order 5531.')">
+                Double charge
+            </button>
+
+            <button class="chip" onclick="useExample('My package has not arrived yet.')">
+                Package not delivered
+            </button>
+
+            <button class="chip" onclick="useExample('I want to cancel my recent purchase.')">
+                Cancel purchase
+            </button>
+
+            <button class="chip" onclick="useExample('My account has been locked and I need urgent help.')">
+                Locked account
+            </button>
+        </div>
+    </div>
+
+    <footer>
+        TicketTriage-LoRA · Gemini API · QLoRA · Gradio
+    </footer>
+
+</div>
+
+<script>
+const RENDER_URL =
+    "https://customer-support-llm-finetuning-qlora.onrender.com";
+
+async function loadMetrics(){
+    const table = document.querySelector("#metrics tbody");
+
+    try{
+        const response = await fetch("./eval_results.json");
+
+        if(!response.ok){
+            throw new Error("Could not load evaluation results.");
+        }
+
+        const data = await response.json();
+
+        const base = data.base;
+        const ft = data.finetuned;
+
+        const pct = value => (value * 100).toFixed(1) + "%";
+
+        const rows = [
+            ["Intent accuracy",pct(base.classification.accuracy),pct(ft.classification.accuracy)],
+            ["Intent macro-F1",base.classification.macro_f1.toFixed(3),ft.classification.macro_f1.toFixed(3)],
+            ["Priority accuracy",pct(base.priority.accuracy),pct(ft.priority.accuracy)],
+            ["Reply ROUGE-L",base.reply_metrics.rouge_l.toFixed(3),ft.reply_metrics.rouge_l.toFixed(3)],
+            ["Reply token-F1",base.reply_metrics.token_f1.toFixed(3),ft.reply_metrics.token_f1.toFixed(3)],
+            ["Placeholder fidelity",pct(base.reply_metrics.placeholder_fidelity),pct(ft.reply_metrics.placeholder_fidelity)],
+            ["MMLU-lite",pct(base.capability.accuracy),pct(ft.capability.accuracy)],
+            ["Mean latency / ticket",base.cost.mean_latency_s.toFixed(2)+"s",ft.cost.mean_latency_s.toFixed(2)+"s"]
+        ];
+
+        table.innerHTML =
+            "<tr><th>Metric</th><th>Base</th><th>Fine-tuned</th></tr>" +
+            rows.map(row =>
+                `<tr>
+                    <td>${row[0]}</td>
+                    <td>${row[1]}</td>
+                    <td class="better">${row[2]}</td>
+                </tr>`
+            ).join("");
+
+        document.getElementById("evaluationNote").textContent =
+            `Evaluation performed on ${data.n_test} held-out tickets. These are recorded evaluation results, not Gemini results.`;
+
+    }catch(error){
+        table.innerHTML =
+            `<tr><td>Unable to load metrics: ${error.message}</td></tr>`;
+    }
+}
+
+function useExample(text){
+    document.getElementById("ticket").value = text;
+}
+
+async function analyzeTicket(){
+    const ticket = document.getElementById("ticket").value.trim();
+    const button = document.getElementById("analyzeBtn");
+    const status = document.getElementById("status");
+    const resultSection = document.getElementById("resultSection");
+    const result = document.getElementById("result");
+
+    if(!ticket){
+        status.textContent = "Please enter a support ticket.";
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Analyzing...";
+    status.textContent = "Connecting to Gemini backend...";
+    resultSection.classList.add("hidden");
+
+    try{
+        const response = await fetch(
+            RENDER_URL + "/gradio_api/call/run",
+            {
+                method:"POST",
+                headers:{
+                    "Content-Type":"application/json"
+                },
+                body:JSON.stringify({
+                    data:[ticket]
+                })
+            }
+        );
+
+        if(!response.ok){
+            throw new Error("Backend request failed: " + response.status);
+        }
+
+        const initialData = await response.json();
+
+        if(!initialData.event_id){
+            throw new Error("Backend did not return an event ID.");
+        }
+
+        const eventResponse = await fetch(
+            RENDER_URL + "/gradio_api/call/run/" +
+            initialData.event_id
+        );
+
+        if(!eventResponse.ok){
+            throw new Error("Could not retrieve Gemini results.");
+        }
+
+        const eventText = await eventResponse.text();
+
+        const dataLine = eventText
+            .split("\n")
+            .find(line => line.startsWith("data:"));
+
+        if(!dataLine){
+            throw new Error("No result was returned by the backend.");
+        }
+
+        const output = JSON.parse(dataLine.substring(5).trim());
+
+        result.textContent = Array.isArray(output)
+            ? output.join("\n\n")
+            : JSON.stringify(output,null,2);
+
+        resultSection.classList.remove("hidden");
+        status.textContent = "Ticket analyzed successfully.";
+
+    }catch(error){
+        status.textContent =
+            "Unable to analyze ticket: " + error.message +
+            ". Check the Render backend and its CORS configuration.";
+    }finally{
+        button.disabled = false;
+        button.textContent = "Analyze Ticket";
+    }
+}
+
+loadMetrics();
+</script>
 </body>
 </html>
