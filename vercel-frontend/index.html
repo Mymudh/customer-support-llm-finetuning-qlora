@@ -16,7 +16,9 @@
     --border:#334155;
 }
 
-*{box-sizing:border-box}
+*{
+    box-sizing:border-box;
+}
 
 body{
     margin:0;
@@ -32,8 +34,15 @@ body{
     margin:auto;
 }
 
-h1{font-size:29px;margin:0 0 12px}
-h2{font-size:19px;margin:0 0 16px}
+h1{
+    font-size:29px;
+    margin:0 0 12px;
+}
+
+h2{
+    font-size:19px;
+    margin:0 0 16px;
+}
 
 .subtitle{
     color:var(--muted);
@@ -41,7 +50,7 @@ h2{font-size:19px;margin:0 0 16px}
     margin:0 0 8px;
 }
 
-.card,.options-card{
+.card{
     background:var(--panel);
     border:1px solid var(--border);
     border-radius:10px;
@@ -49,7 +58,9 @@ h2{font-size:19px;margin:0 0 16px}
     margin-top:20px;
 }
 
-.metrics-wrap{overflow-x:auto}
+.metrics-wrap{
+    overflow-x:auto;
+}
 
 table{
     width:100%;
@@ -64,8 +75,14 @@ th,td{
     border:1px solid var(--border);
 }
 
-th{background:#202a3b}
-.good{font-weight:700;color:#fff}
+th{
+    background:#202a3b;
+}
+
+.good{
+    font-weight:700;
+    color:#fff;
+}
 
 .note{
     font-size:13px;
@@ -80,7 +97,9 @@ th{background:#202a3b}
     margin:15px 0;
 }
 
-.backend strong{color:var(--text)}
+.backend strong{
+    color:var(--text);
+}
 
 .ticket-box{
     background:#202a3b;
@@ -112,9 +131,14 @@ textarea{
     font:15px Arial,Helvetica,sans-serif;
 }
 
-textarea:focus{outline-color:#818cf8}
+textarea:focus{
+    outline-color:#818cf8;
+}
 
-button{font:inherit;cursor:pointer}
+button{
+    font:inherit;
+    cursor:pointer;
+}
 
 .analyze{
     display:block;
@@ -129,8 +153,14 @@ button{font:inherit;cursor:pointer}
     font-size:15px;
 }
 
-.analyze:hover{filter:brightness(1.1)}
-.analyze:disabled{opacity:.65;cursor:wait}
+.analyze:hover{
+    filter:brightness(1.1);
+}
+
+.analyze:disabled{
+    opacity:.65;
+    cursor:wait;
+}
 
 .status{
     min-height:0;
@@ -139,37 +169,9 @@ button{font:inherit;cursor:pointer}
     font-size:13px;
 }
 
-.options-card h2{margin-bottom:16px}
-
-.options-grid{
-    display:grid;
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:15px;
+.result-section{
+    margin-top:20px;
 }
-
-.option-group{
-    display:flex;
-    flex-direction:column;
-    gap:7px;
-}
-
-.option-group label{
-    color:#cbd5e1;
-    font-size:13px;
-    font-weight:600;
-}
-
-.option-group select{
-    width:100%;
-    padding:11px;
-    background:#263244;
-    color:#fff;
-    border:1px solid #475569;
-    border-radius:6px;
-    font-size:14px;
-}
-
-.result-section{margin-top:20px}
 
 .result-panel{
     background:#263244;
@@ -179,9 +181,20 @@ button{font:inherit;cursor:pointer}
     overflow-wrap:anywhere;
 }
 
-.result-panel p{margin:8px 0}
-.result-panel h2,.result-panel h3{margin:12px 0 8px}
-.result-panel ul,.result-panel ol{padding-left:24px}
+.result-panel p{
+    margin:8px 0;
+}
+
+.result-panel h2,
+.result-panel h3{
+    margin:12px 0 8px;
+}
+
+.result-panel ul,
+.result-panel ol{
+    padding-left:24px;
+}
+
 .result-panel code{
     background:#172033;
     padding:2px 5px;
@@ -210,7 +223,9 @@ button{font:inherit;cursor:pointer}
     font-size:13px;
 }
 
-.action-button:hover{background:#334155}
+.action-button:hover{
+    background:#334155;
+}
 
 .examples-title{
     font-weight:700;
@@ -254,9 +269,12 @@ footer{
     z-index:9999;
     background:rgba(11,15,25,.48);
     display:none;
+    pointer-events:none;
 }
 
-.loading-overlay.active{display:block}
+.loading-overlay.active{
+    display:block;
+}
 
 .loading-content{
     position:relative;
@@ -307,16 +325,31 @@ footer{
 }
 
 @keyframes iconPulse{
-    from{opacity:.55}
-    to{opacity:1}
+    from{
+        opacity:.55;
+    }
+    to{
+        opacity:1;
+    }
 }
 
 @media(max-width:650px){
-    body{padding:18px 12px 26px}
-    h1{font-size:24px}
-    .card,.options-card{padding:14px}
-    .options-grid{grid-template-columns:1fr}
-    .loading-text{right:5%;font-size:11px}
+    body{
+        padding:18px 12px 26px;
+    }
+
+    h1{
+        font-size:24px;
+    }
+
+    .card{
+        padding:14px;
+    }
+
+    .loading-text{
+        right:5%;
+        font-size:11px;
+    }
 }
 </style>
 </head>
@@ -327,11 +360,18 @@ footer{
 
 <header>
     <h1>🎫 TicketTriage-LoRA</h1>
-    <p class="subtitle">AI-powered customer support ticket classification and automated response generation.</p>
-    <p class="subtitle">QLoRA + DoRA fine-tuned Qwen3-8B evaluation results with Gemini-powered live ticket inference.</p>
+
+    <p class="subtitle">
+        AI-powered customer support ticket classification and automated response generation.
+    </p>
+
+    <p class="subtitle">
+        QLoRA + DoRA fine-tuned Qwen3-8B evaluation results with Gemini-powered live ticket inference.
+    </p>
 </header>
 
 <section class="card">
+
     <h2>Evaluation Metrics</h2>
 
     <div class="metrics-wrap">
@@ -343,13 +383,17 @@ footer{
                     <th>Fine-tuned</th>
                 </tr>
             </thead>
+
             <tbody>
-                <tr><td colspan="3">Loading evaluation results...</td></tr>
+                <tr>
+                    <td colspan="3">Loading evaluation results...</td>
+                </tr>
             </tbody>
         </table>
     </div>
 
     <p class="note" id="evaluationNote"></p>
+
 </section>
 
 <p class="backend">
@@ -358,168 +402,220 @@ footer{
 
 <section>
 
-<h2>Submit a Support Ticket</h2>
+    <h2>Submit a Support Ticket</h2>
 
-<div class="ticket-box">
-    <label class="ticket-label" for="ticketInput">Support Ticket</label>
-    <textarea id="ticketInput"
-    placeholder="Describe your customer support issue here..."></textarea>
-</div>
+    <div class="ticket-box">
 
-<section class="options-card">
+        <label class="ticket-label" for="ticketInput">
+            Support Ticket
+        </label>
 
-    <h2>⚙️ Response Settings</h2>
-
-    <div class="options-grid">
-
-        <div class="option-group">
-            <label for="replyTone">Reply Tone</label>
-            <select id="replyTone">
-                <option value="Professional">Professional</option>
-                <option value="Friendly">Friendly</option>
-                <option value="Empathetic">Empathetic</option>
-                <option value="Apologetic">Apologetic</option>
-            </select>
-        </div>
-
-        <div class="option-group">
-            <label for="replyLength">Reply Length</label>
-            <select id="replyLength">
-                <option value="Short">Short</option>
-                <option value="Standard" selected>Standard</option>
-                <option value="Detailed">Detailed</option>
-            </select>
-        </div>
-
-        <div class="option-group">
-            <label for="replyLanguage">Language</label>
-            <select id="replyLanguage">
-                <option value="English">English</option>
-                <option value="Hindi">Hindi</option>
-                <option value="Telugu">Telugu</option>
-            </select>
-        </div>
-
-        <div class="option-group">
-            <label for="replyCount">Reply Variations</label>
-            <select id="replyCount">
-                <option value="1">1 Reply</option>
-                <option value="2">2 Replies</option>
-                <option value="3" selected>3 Replies</option>
-            </select>
-        </div>
+        <textarea
+            id="ticketInput"
+            placeholder="Describe your customer support issue here..."
+        ></textarea>
 
     </div>
-</section>
 
-<button class="analyze" id="analyzeButton">
-    Analyze Ticket
-</button>
+    <button class="analyze" id="analyzeButton">
+        Analyze Ticket
+    </button>
 
-<p class="status" id="status" role="status" aria-live="polite"></p>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
 
-<section class="result-section" id="resultSection" hidden>
+    <section class="result-section" id="resultSection" hidden>
 
-    <h2>Ticket Analysis</h2>
-    <div class="result-panel" id="analysisResult"></div>
+        <h2>Ticket Analysis</h2>
 
-    <hr class="result-divider">
+        <div class="result-panel" id="analysisResult"></div>
 
-    <h2>Suggested Customer Reply</h2>
-    <div class="result-panel" id="replyResult"></div>
+        <hr class="result-divider">
 
-    <div class="reply-actions">
-        <button class="action-button" id="copyReplyButton">📋 Copy Reply</button>
-        <button class="action-button" id="regenerateButton">↻ Regenerate</button>
+        <h2>Suggested Customer Reply</h2>
+
+        <div class="result-panel" id="replyResult"></div>
+
+        <div class="reply-actions">
+
+            <button class="action-button" id="copyReplyButton">
+                📋 Copy Reply
+            </button>
+
+            <button class="action-button" id="regenerateButton">
+                ↻ Regenerate
+            </button>
+
+        </div>
+
+    </section>
+
+    <div class="examples-title">
+        ☷ Examples
     </div>
 
-</section>
+    <div class="chips">
 
-<div class="examples-title">☷ Examples</div>
+        <button class="chip" data-ticket="I cannot log into my account.">
+            I cannot log into my account.
+        </button>
 
-<div class="chips">
+        <button class="chip" data-ticket="I was charged twice for order 5531.">
+            I was charged twice for order 5531.
+        </button>
 
-<button class="chip" data-ticket="I cannot log into my account.">I cannot log into my account.</button>
+        <button class="chip" data-ticket="My package has not arrived yet.">
+            My package has not arrived yet.
+        </button>
 
-<button class="chip" data-ticket="I was charged twice for order 5531.">I was charged twice for order 5531.</button>
+        <button class="chip" data-ticket="I want to cancel my recent purchase.">
+            I want to cancel my recent purchase.
+        </button>
 
-<button class="chip" data-ticket="My package has not arrived yet.">My package has not arrived yet.</button>
+        <button class="chip" data-ticket="My account has been locked and I need urgent help.">
+            My account has been locked.
+        </button>
 
-<button class="chip" data-ticket="I want to cancel my recent purchase.">I want to cancel my recent purchase.</button>
+        <button class="chip" data-ticket="Someone else is accessing my account without my permission.">
+            Someone is using my account.
+        </button>
 
-<button class="chip" data-ticket="My account has been locked and I need urgent help.">My account has been locked.</button>
+        <button class="chip" data-ticket="I noticed an unauthorized login from an unknown device.">
+            Unauthorized login detected.
+        </button>
 
-<button class="chip" data-ticket="Someone else is accessing my account without my permission.">Someone is using my account.</button>
+        <button class="chip" data-ticket="My account password was changed without my permission.">
+            My password was changed.
+        </button>
 
-<button class="chip" data-ticket="I noticed an unauthorized login from an unknown device.">Unauthorized login detected.</button>
+        <button class="chip" data-ticket="Someone made a purchase using my account without authorization.">
+            Unauthorized purchase.
+        </button>
 
-<button class="chip" data-ticket="My account password was changed without my permission.">My password was changed.</button>
+        <button class="chip" data-ticket="I received a suspicious OTP that I did not request.">
+            Suspicious OTP received.
+        </button>
 
-<button class="chip" data-ticket="Someone made a purchase using my account without authorization.">Unauthorized purchase.</button>
+        <button class="chip" data-ticket="I noticed an unknown transaction in my bank statement.">
+            Suspicious transaction.
+        </button>
 
-<button class="chip" data-ticket="I received a suspicious OTP that I did not request.">Suspicious OTP received.</button>
+        <button class="chip" data-ticket="I received a phishing email asking for my account credentials.">
+            Phishing email received.
+        </button>
 
-<button class="chip" data-ticket="I noticed an unknown transaction in my bank statement.">Suspicious transaction.</button>
+        <button class="chip" data-ticket="My payment failed but the amount was deducted from my bank account.">
+            Payment failed but money deducted.
+        </button>
 
-<button class="chip" data-ticket="I received a phishing email asking for my account credentials.">Phishing email received.</button>
+        <button class="chip" data-ticket="I have not received my refund after returning the product.">
+            Refund not received.
+        </button>
 
-<button class="chip" data-ticket="My payment failed but the amount was deducted from my bank account.">Payment failed but money deducted.</button>
+        <button class="chip" data-ticket="I want to dispute an unauthorized transaction.">
+            Report financial fraud.
+        </button>
 
-<button class="chip" data-ticket="I have not received my refund after returning the product.">Refund not received.</button>
+        <button class="chip" data-ticket="My subscription payment was deducted twice this month.">
+            Duplicate subscription charge.
+        </button>
 
-<button class="chip" data-ticket="I want to dispute an unauthorized transaction.">Report financial fraud.</button>
+        <button class="chip" data-ticket="I received a damaged product and would like a replacement.">
+            Damaged product received.
+        </button>
 
-<button class="chip" data-ticket="My subscription payment was deducted twice this month.">Duplicate subscription charge.</button>
+        <button class="chip" data-ticket="My order shows delivered but I have not received it.">
+            Order marked delivered but missing.
+        </button>
 
-<button class="chip" data-ticket="I received a damaged product and would like a replacement.">Damaged product received.</button>
+        <button class="chip" data-ticket="I received the wrong item in my order.">
+            Wrong product delivered.
+        </button>
 
-<button class="chip" data-ticket="My order shows delivered but I have not received it.">Order marked delivered but missing.</button>
+        <button class="chip" data-ticket="I want to change my delivery address for an existing order.">
+            Change delivery address.
+        </button>
 
-<button class="chip" data-ticket="I received the wrong item in my order.">Wrong product delivered.</button>
+        <button class="chip" data-ticket="My order is delayed and I need an updated delivery date.">
+            Delayed delivery.
+        </button>
 
-<button class="chip" data-ticket="I want to change my delivery address for an existing order.">Change delivery address.</button>
+        <button class="chip" data-ticket="I forgot my password and need help resetting it.">
+            Forgot password.
+        </button>
 
-<button class="chip" data-ticket="My order is delayed and I need an updated delivery date.">Delayed delivery.</button>
+        <button class="chip" data-ticket="I am not receiving the verification code on my registered phone number.">
+            OTP not received.
+        </button>
 
-<button class="chip" data-ticket="I forgot my password and need help resetting it.">Forgot password.</button>
+        <button class="chip" data-ticket="My account has been suspended and I need assistance.">
+            Account suspended.
+        </button>
 
-<button class="chip" data-ticket="I am not receiving the verification code on my registered phone number.">OTP not received.</button>
+        <button class="chip" data-ticket="I cannot access my registered email address.">
+            Email access problem.
+        </button>
 
-<button class="chip" data-ticket="My account has been suspended and I need assistance.">Account suspended.</button>
+        <button class="chip" data-ticket="The application crashes whenever I try to open it.">
+            Application keeps crashing.
+        </button>
 
-<button class="chip" data-ticket="I cannot access my registered email address.">Email access problem.</button>
+        <button class="chip" data-ticket="The website is loading very slowly.">
+            Website performance issue.
+        </button>
 
-<button class="chip" data-ticket="The application crashes whenever I try to open it.">Application keeps crashing.</button>
+        <button class="chip" data-ticket="I cannot upload documents to my account.">
+            Document upload problem.
+        </button>
 
-<button class="chip" data-ticket="The website is loading very slowly.">Website performance issue.</button>
+        <button class="chip" data-ticket="The checkout page is not working.">
+            Checkout error.
+        </button>
 
-<button class="chip" data-ticket="I cannot upload documents to my account.">Document upload problem.</button>
+        <button class="chip" data-ticket="I am receiving an unexpected server error while using the application.">
+            Server error.
+        </button>
 
-<button class="chip" data-ticket="The checkout page is not working.">Checkout error.</button>
+        <button class="chip" data-ticket="I want to cancel my subscription before the next billing cycle.">
+            Cancel subscription.
+        </button>
 
-<button class="chip" data-ticket="I am receiving an unexpected server error while using the application.">Server error.</button>
+        <button class="chip" data-ticket="I was charged for a subscription I did not purchase.">
+            Unknown subscription charge.
+        </button>
 
-<button class="chip" data-ticket="I want to cancel my subscription before the next billing cycle.">Cancel subscription.</button>
+        <button class="chip" data-ticket="I want to upgrade my current subscription plan.">
+            Upgrade subscription.
+        </button>
 
-<button class="chip" data-ticket="I was charged for a subscription I did not purchase.">Unknown subscription charge.</button>
+        <button class="chip" data-ticket="I would like to speak with a human customer support representative.">
+            Request human support.
+        </button>
 
-<button class="chip" data-ticket="I want to upgrade my current subscription plan.">Upgrade subscription.</button>
+        <button class="chip" data-ticket="I want to submit a complaint about the service I received.">
+            Submit a complaint.
+        </button>
 
-<button class="chip" data-ticket="I would like to speak with a human customer support representative.">Request human support.</button>
+        <button class="chip" data-ticket="My personal information may have been accessed by someone else.">
+            Personal data security concern.
+        </button>
 
-<button class="chip" data-ticket="I want to submit a complaint about the service I received.">Submit a complaint.</button>
+        <button class="chip" data-ticket="I suspect someone has created an account using my personal information.">
+            Identity theft concern.
+        </button>
 
-<button class="chip" data-ticket="My personal information may have been accessed by someone else.">Personal data security concern.</button>
+        <button class="chip" data-ticket="I am unable to download my purchase invoice.">
+            Invoice download issue.
+        </button>
 
-<button class="chip" data-ticket="I suspect someone has created an account using my personal information.">Identity theft concern.</button>
+        <button class="chip" data-ticket="I want to update my registered mobile number.">
+            Update mobile number.
+        </button>
 
-<button class="chip" data-ticket="I am unable to download my purchase invoice.">Invoice download issue.</button>
+        <button class="chip" data-ticket="I received a product that is different from the one shown on the website.">
+            Product mismatch.
+        </button>
 
-<button class="chip" data-ticket="I want to update my registered mobile number.">Update mobile number.</button>
-
-<button class="chip" data-ticket="I received a product that is different from the one shown on the website.">Product mismatch.</button>
-
-</div>
+    </div>
 
 </section>
 
@@ -529,7 +625,22 @@ footer{
 
 </main>
 
+<div class="loading-overlay" id="loadingOverlay" aria-live="polite">
+
+    <div class="loading-content">
+
+        <div class="loading-spinner"></div>
+
+        <div class="loading-text" id="loadingText">
+            processing | 0.0s
+        </div>
+
+    </div>
+
+</div>
+
 <script>
+
 const RENDER_URL =
 "https://customer-support-llm-finetuning-qlora.onrender.com";
 
@@ -559,19 +670,12 @@ document.getElementById("replyResult");
 
 let lastTicket = "";
 
-function getReplySettings(){
-    return {
-        tone:document.getElementById("replyTone").value,
-        length:document.getElementById("replyLength").value,
-        language:document.getElementById("replyLanguage").value,
-        variations:Number(document.getElementById("replyCount").value)
-    };
-}
-
-/* Evaluation metrics */
+/* Evaluation Metrics */
 
 async function loadMetrics(){
+
     try{
+
         const response = await fetch(
             "./eval_results.json",
             {cache:"no-store"}
@@ -582,6 +686,7 @@ async function loadMetrics(){
         }
 
         const data = await response.json();
+
         const base = data.base;
         const fine = data.finetuned;
 
@@ -590,124 +695,186 @@ async function loadMetrics(){
         }
 
         const rows = [
-            ["Intent accuracy",
-            (base.classification.accuracy*100).toFixed(1)+"%",
-            (fine.classification.accuracy*100).toFixed(1)+"%"],
 
-            ["Intent macro-F1",
-            Number(base.classification.macro_f1).toFixed(3),
-            Number(fine.classification.macro_f1).toFixed(3)],
+            [
+                "Intent accuracy",
+                (base.classification.accuracy*100).toFixed(1)+"%",
+                (fine.classification.accuracy*100).toFixed(1)+"%"
+            ],
 
-            ["Priority accuracy",
-            (base.priority.accuracy*100).toFixed(1)+"%",
-            (fine.priority.accuracy*100).toFixed(1)+"%"],
+            [
+                "Intent macro-F1",
+                Number(base.classification.macro_f1).toFixed(3),
+                Number(fine.classification.macro_f1).toFixed(3)
+            ],
 
-            ["Reply ROUGE-L",
-            Number(base.reply_metrics.rouge_l).toFixed(3),
-            Number(fine.reply_metrics.rouge_l).toFixed(3)],
+            [
+                "Priority accuracy",
+                (base.priority.accuracy*100).toFixed(1)+"%",
+                (fine.priority.accuracy*100).toFixed(1)+"%"
+            ],
 
-            ["Placeholder fidelity",
-            (base.reply_metrics.placeholder_fidelity*100).toFixed(1)+"%",
-            (fine.reply_metrics.placeholder_fidelity*100).toFixed(1)+"%"]
+            [
+                "Reply ROUGE-L",
+                Number(base.reply_metrics.rouge_l).toFixed(3),
+                Number(fine.reply_metrics.rouge_l).toFixed(3)
+            ],
+
+            [
+                "Placeholder fidelity",
+                (base.reply_metrics.placeholder_fidelity*100).toFixed(1)+"%",
+                (fine.reply_metrics.placeholder_fidelity*100).toFixed(1)+"%"
+            ]
+
         ];
 
         metricsTableBody.innerHTML = rows.map(row=>`
+
             <tr>
                 <td>${row[0]}</td>
                 <td>${row[1]}</td>
                 <td class="good">${row[2]}</td>
             </tr>
+
         `).join("");
 
         evaluationNote.textContent =
         `Evaluation on ${data.n_test} held-out tickets. These are recorded model evaluation results, not Gemini results.`;
 
     }catch(error){
-        metricsTableBody.innerHTML =
-        `<tr><td colspan="3">Unable to load evaluation metrics. Check eval_results.json.</td></tr>`;
+
+        metricsTableBody.innerHTML = `
+            <tr>
+                <td colspan="3">
+                    Unable to load evaluation metrics. Check eval_results.json.
+                </td>
+            </tr>
+        `;
 
         evaluationNote.textContent = "";
+
         console.error(error);
     }
 }
 
-/* Example buttons */
+/* Example Buttons */
 
 document.querySelectorAll("[data-ticket]").forEach(button=>{
+
     button.addEventListener("click",()=>{
+
         ticketInput.value = button.dataset.ticket;
+
         ticketInput.focus();
+
     });
+
 });
 
-/* Safe Markdown rendering */
+/* Safe Markdown Rendering */
 
 function escapeHTML(value){
+
     return String(value).replace(/[&<>"']/g,character=>({
+
         "&":"&amp;",
         "<":"&lt;",
         ">":"&gt;",
         '"':"&quot;",
         "'":"&#39;"
+
     })[character]);
+
 }
 
 function inlineMarkdown(value){
+
     let text = escapeHTML(value);
+
     text = text.replace(/`([^`]+)`/g,"<code>$1</code>");
+
     text = text.replace(/\*\*(.*?)\*\*/g,"<strong>$1</strong>");
+
     text = text.replace(/__(.*?)__/g,"<strong>$1</strong>");
+
     text = text.replace(/\*(.*?)\*/g,"<em>$1</em>");
+
     return text;
+
 }
 
 function markdownToHTML(markdown){
+
     const lines = String(markdown||"")
         .replace(/\r\n?/g,"\n")
         .split("\n");
 
     const output = [];
+
     let paragraph = [];
+
     let listType = null;
 
     function flushParagraph(){
+
         if(paragraph.length){
+
             output.push(
                 "<p>"+
                 paragraph.map(inlineMarkdown).join("<br>")+
                 "</p>"
             );
+
             paragraph = [];
+
         }
+
     }
 
     function closeList(){
+
         if(listType){
+
             output.push("</"+listType+">");
+
             listType = null;
+
         }
+
     }
 
     for(const rawLine of lines){
+
         const line = rawLine.trim();
 
         if(!line){
+
             flushParagraph();
+
             closeList();
+
             continue;
+
         }
 
         if(/^---+$/.test(line)){
+
             flushParagraph();
+
             closeList();
+
             output.push("<hr>");
+
             continue;
+
         }
 
         const heading = line.match(/^(#{1,3})\s+(.+)$/);
 
         if(heading){
+
             flushParagraph();
+
             closeList();
 
             const level = Math.min(heading[1].length+1,4);
@@ -717,21 +884,29 @@ function markdownToHTML(markdown){
                 inlineMarkdown(heading[2])+
                 "</h"+level+">"
             );
+
             continue;
+
         }
 
         const unordered = line.match(/^[-*•]\s+(.+)$/);
+
         const ordered = line.match(/^\d+[.)]\s+(.+)$/);
 
-        if(unordered||ordered){
+        if(unordered || ordered){
+
             flushParagraph();
 
             const wantedType = unordered?"ul":"ol";
 
             if(listType!==wantedType){
+
                 closeList();
+
                 output.push("<"+wantedType+">");
+
                 listType = wantedType;
+
             }
 
             output.push(
@@ -739,36 +914,49 @@ function markdownToHTML(markdown){
                 inlineMarkdown((unordered||ordered)[1])+
                 "</li>"
             );
+
             continue;
+
         }
 
         closeList();
+
         paragraph.push(line);
+
     }
 
     flushParagraph();
+
     closeList();
 
     return output.join("");
+
 }
 
 function showOutput(value){
+
     if(Array.isArray(value)){
+
         return value.map(item=>
             typeof item==="string"
             ?item
             :JSON.stringify(item,null,2)
         ).join("\n\n");
+
     }
 
     if(typeof value==="string"){
+
         return value;
+
     }
 
     return JSON.stringify(value,null,2);
+
 }
 
 function splitGeminiOutput(value){
+
     let text = showOutput(value).trim();
 
     text = text.replace(
@@ -782,24 +970,35 @@ function splitGeminiOutput(value){
     const match = pattern.exec(text);
 
     if(match){
+
         return {
+
             analysis:text.slice(0,match.index).trim(),
+
             reply:text.slice(match.index+match[0].length).trim()
+
         };
+
     }
 
     return {
+
         analysis:text,
+
         reply:"The backend returned a combined result. See the analysis above."
+
     };
+
 }
 
-/* Compact loading animation */
+/* Compact Loading Animation */
 
 let loadingTimer = null;
+
 let loadingStartTime = 0;
 
 function showLoading(){
+
     const overlay =
     document.getElementById("loadingOverlay");
 
@@ -807,91 +1006,129 @@ function showLoading(){
     document.getElementById("loadingText");
 
     if(loadingTimer){
+
         clearInterval(loadingTimer);
+
     }
 
     overlay.classList.add("active");
+
     loadingStartTime = Date.now();
+
     loadingText.textContent = "processing | 0.0s";
 
     loadingTimer = setInterval(()=>{
+
         const elapsed =
         ((Date.now()-loadingStartTime)/1000).toFixed(1);
 
         loadingText.textContent =
         `processing | ${elapsed}s`;
+
     },100);
+
 }
 
 function hideLoading(){
+
     document
     .getElementById("loadingOverlay")
     .classList.remove("active");
 
     if(loadingTimer){
+
         clearInterval(loadingTimer);
+
         loadingTimer = null;
+
     }
+
 }
 
-/* Ticket analysis */
+/* Ticket Analysis */
 
 async function analyzeTicket(){
+
     const ticket = ticketInput.value.trim();
 
     if(!ticket){
-        statusText.textContent = "Please enter a support ticket.";
+
+        statusText.textContent =
+        "Please enter a support ticket.";
+
         ticketInput.focus();
+
         return;
+
     }
 
     lastTicket = ticket;
 
-    const settings = getReplySettings();
-
     analyzeButton.disabled = true;
+
     analyzeButton.textContent = "Analyzing...";
 
     statusText.textContent = "";
+
     resultSection.hidden = true;
 
     showLoading();
 
     try{
+
         const startResponse = await fetch(
+
             `${RENDER_URL}/gradio_api/call/run`,
+
             {
+
                 method:"POST",
+
                 headers:{
                     "Content-Type":"application/json"
                 },
+
                 body:JSON.stringify({
                     data:[ticket]
                 })
+
             }
+
         );
 
         if(!startResponse.ok){
+
             throw new Error(
                 "Backend request failed: HTTP "+
                 startResponse.status
             );
+
         }
 
         const startData = await startResponse.json();
 
         if(!startData.event_id){
-            throw new Error("Backend did not return an event ID.");
+
+            throw new Error(
+                "Backend did not return an event ID."
+            );
+
         }
 
         const eventResponse = await fetch(
+
             `${RENDER_URL}/gradio_api/call/run/${
                 encodeURIComponent(startData.event_id)
             }`
+
         );
 
         if(!eventResponse.ok){
-            throw new Error("Could not retrieve the analysis result.");
+
+            throw new Error(
+                "Could not retrieve the analysis result."
+            );
+
         }
 
         const eventText = await eventResponse.text();
@@ -901,15 +1138,21 @@ async function analyzeTicket(){
             .filter(line=>line.startsWith("data:"));
 
         if(!dataLines.length){
-            throw new Error("The backend returned no result.");
+
+            throw new Error(
+                "The backend returned no result."
+            );
+
         }
 
         const payload = JSON.parse(
             dataLines[dataLines.length-1].slice(5).trim()
         );
 
-        if(payload&&payload.error){
+        if(payload && payload.error){
+
             throw new Error(payload.error);
+
         }
 
         const output =
@@ -924,11 +1167,12 @@ async function analyzeTicket(){
         markdownToHTML(parts.reply);
 
         resultSection.hidden = false;
-        statusText.textContent = "Ticket analyzed successfully.";
 
-        console.log("Selected response settings:",settings);
+        statusText.textContent =
+        "Ticket analyzed successfully.";
 
     }catch(error){
+
         console.error("Ticket analysis error:",error);
 
         statusText.textContent =
@@ -937,62 +1181,1357 @@ async function analyzeTicket(){
         " Please check the Render backend.";
 
     }finally{
+
         hideLoading();
+
         analyzeButton.disabled = false;
+
         analyzeButton.textContent = "Analyze Ticket";
+
     }
+
 }
 
-analyzeButton.addEventListener("click",analyzeTicket);
+analyzeButton.addEventListener(
+    "click",
+    analyzeTicket
+);
 
-/* Copy reply */
+/* Copy Customer Reply */
 
-document.getElementById("copyReplyButton").addEventListener("click",async()=>{
+document
+.getElementById("copyReplyButton")
+.addEventListener("click",async()=>{
+
     const text = replyResult.innerText.trim();
 
     if(!text)return;
 
     try{
+
         await navigator.clipboard.writeText(text);
 
-        const button = document.getElementById("copyReplyButton");
+        const button =
+        document.getElementById("copyReplyButton");
+
         button.textContent = "✓ Copied";
 
         setTimeout(()=>{
+
             button.textContent = "📋 Copy Reply";
+
         },1800);
 
     }catch(error){
-        statusText.textContent = "Unable to copy. Please copy manually.";
+
+        statusText.textContent =
+        "Unable to copy. Please copy manually.";
+
     }
+
 });
 
 /* Regenerate */
 
-document.getElementById("regenerateButton").addEventListener("click",()=>{
+document
+.getElementById("regenerateButton")
+.addEventListener("click",()=>{
+
     if(lastTicket){
+
         ticketInput.value = lastTicket;
+
         analyzeTicket();
+
     }
+
 });
 
-/* Keyboard shortcut */
+/* Keyboard Shortcut */
 
 ticketInput.addEventListener("keydown",event=>{
+
     if((event.ctrlKey||event.metaKey)&&event.key==="Enter"){
+
         analyzeTicket();
+
     }
+
 });
 
+/* Initialize */
+
 loadMetrics();
+
 </script>
 
-<div class="loading-overlay" id="loadingOverlay" aria-live="polite">
-    <div class="loading-content">
-        <div class="loading-spinner"></div>
-        <div class="loading-text" id="loadingText">processing | 0.0s</div>
+</body>
+</html><!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>TicketTriage-LoRA | AI Support Dashboard</title>
+
+<style>
+:root{
+    --bg:#0b0f19;
+    --panel:#151b29;
+    --input:#374151;
+    --text:#f8fafc;
+    --muted:#a8b4c7;
+    --accent:#5145e5;
+    --border:#334155;
+}
+
+*{
+    box-sizing:border-box;
+}
+
+body{
+    margin:0;
+    padding:24px 22px 32px;
+    background:var(--bg);
+    color:var(--text);
+    font-family:Arial,Helvetica,sans-serif;
+    font-size:15px;
+}
+
+.container{
+    width:min(100%,1180px);
+    margin:auto;
+}
+
+h1{
+    font-size:29px;
+    margin:0 0 12px;
+}
+
+h2{
+    font-size:19px;
+    margin:0 0 16px;
+}
+
+.subtitle{
+    color:var(--muted);
+    line-height:1.65;
+    margin:0 0 8px;
+}
+
+.card{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:18px;
+    margin-top:20px;
+}
+
+.metrics-wrap{
+    overflow-x:auto;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    min-width:440px;
+    font-size:14px;
+}
+
+th,td{
+    padding:10px 12px;
+    text-align:left;
+    border:1px solid var(--border);
+}
+
+th{
+    background:#202a3b;
+}
+
+.good{
+    font-weight:700;
+    color:#fff;
+}
+
+.note{
+    font-size:13px;
+    color:var(--muted);
+    line-height:1.55;
+    margin:12px 0 0;
+}
+
+.backend{
+    font-size:13px;
+    color:var(--muted);
+    margin:15px 0;
+}
+
+.backend strong{
+    color:var(--text);
+}
+
+.ticket-box{
+    background:#202a3b;
+    padding:10px;
+    border-radius:6px;
+}
+
+.ticket-label{
+    display:inline-block;
+    background:var(--accent);
+    border-radius:5px;
+    padding:5px 9px;
+    margin-bottom:9px;
+    font-weight:700;
+    font-size:13px;
+}
+
+textarea{
+    display:block;
+    width:100%;
+    min-height:125px;
+    resize:vertical;
+    padding:14px;
+    border:0;
+    border-radius:5px;
+    outline:1px solid transparent;
+    background:var(--input);
+    color:#fff;
+    font:15px Arial,Helvetica,sans-serif;
+}
+
+textarea:focus{
+    outline-color:#818cf8;
+}
+
+button{
+    font:inherit;
+    cursor:pointer;
+}
+
+.analyze{
+    display:block;
+    width:100%;
+    margin-top:12px;
+    padding:13px 16px;
+    border:0;
+    border-radius:6px;
+    background:var(--accent);
+    color:#fff;
+    font-weight:700;
+    font-size:15px;
+}
+
+.analyze:hover{
+    filter:brightness(1.1);
+}
+
+.analyze:disabled{
+    opacity:.65;
+    cursor:wait;
+}
+
+.status{
+    min-height:0;
+    margin:10px 0 0;
+    color:var(--muted);
+    font-size:13px;
+}
+
+.result-section{
+    margin-top:20px;
+}
+
+.result-panel{
+    background:#263244;
+    border-radius:7px;
+    padding:17px 18px;
+    line-height:1.75;
+    overflow-wrap:anywhere;
+}
+
+.result-panel p{
+    margin:8px 0;
+}
+
+.result-panel h2,
+.result-panel h3{
+    margin:12px 0 8px;
+}
+
+.result-panel ul,
+.result-panel ol{
+    padding-left:24px;
+}
+
+.result-panel code{
+    background:#172033;
+    padding:2px 5px;
+    border-radius:4px;
+}
+
+.result-divider{
+    border:0;
+    border-top:1px solid var(--border);
+    margin:22px 0;
+}
+
+.reply-actions{
+    display:flex;
+    flex-wrap:wrap;
+    gap:9px;
+    margin-top:12px;
+}
+
+.action-button{
+    padding:9px 14px;
+    border:1px solid #475569;
+    border-radius:6px;
+    background:#202a3b;
+    color:#fff;
+    font-size:13px;
+}
+
+.action-button:hover{
+    background:#334155;
+}
+
+.examples-title{
+    font-weight:700;
+    font-size:18px;
+    margin:22px 0 12px;
+}
+
+.chips{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+}
+
+.chip{
+    background:transparent;
+    color:#e2e8f0;
+    border:1px solid var(--border);
+    border-radius:6px;
+    padding:9px 12px;
+    font-size:13px;
+    text-align:left;
+}
+
+.chip:hover{
+    background:#202a3b;
+    border-color:#64748b;
+}
+
+footer{
+    text-align:center;
+    color:var(--muted);
+    font-size:13px;
+    margin:26px 0 0;
+}
+
+/* Compact loading animation */
+
+.loading-overlay{
+    position:fixed;
+    inset:0;
+    z-index:9999;
+    background:rgba(11,15,25,.48);
+    display:none;
+    pointer-events:none;
+}
+
+.loading-overlay.active{
+    display:block;
+}
+
+.loading-content{
+    position:relative;
+    width:100%;
+    height:100%;
+}
+
+.loading-spinner{
+    position:absolute;
+    left:50%;
+    top:44%;
+    width:24px;
+    height:18px;
+    margin-left:-12px;
+    animation:iconPulse .8s ease-in-out infinite alternate;
+}
+
+.loading-spinner::before,
+.loading-spinner::after{
+    content:"";
+    position:absolute;
+    width:9px;
+    height:4px;
+    border:2px solid #6366f1;
+    border-radius:1px;
+    transform:skewX(-35deg) rotate(-25deg);
+}
+
+.loading-spinner::before{
+    top:3px;
+    left:5px;
+}
+
+.loading-spinner::after{
+    top:9px;
+    left:11px;
+}
+
+.loading-text{
+    position:absolute;
+    top:44%;
+    right:7%;
+    transform:translateY(-50%);
+    color:#fff;
+    font-size:12px;
+    font-family:monospace;
+    white-space:nowrap;
+}
+
+@keyframes iconPulse{
+    from{
+        opacity:.55;
+    }
+    to{
+        opacity:1;
+    }
+}
+
+@media(max-width:650px){
+    body{
+        padding:18px 12px 26px;
+    }
+
+    h1{
+        font-size:24px;
+    }
+
+    .card{
+        padding:14px;
+    }
+
+    .loading-text{
+        right:5%;
+        font-size:11px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<main class="container">
+
+<header>
+    <h1>🎫 TicketTriage-LoRA</h1>
+
+    <p class="subtitle">
+        AI-powered customer support ticket classification and automated response generation.
+    </p>
+
+    <p class="subtitle">
+        QLoRA + DoRA fine-tuned Qwen3-8B evaluation results with Gemini-powered live ticket inference.
+    </p>
+</header>
+
+<section class="card">
+
+    <h2>Evaluation Metrics</h2>
+
+    <div class="metrics-wrap">
+        <table id="metricsTable">
+            <thead>
+                <tr>
+                    <th>Metric</th>
+                    <th>Base</th>
+                    <th>Fine-tuned</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr>
+                    <td colspan="3">Loading evaluation results...</td>
+                </tr>
+            </tbody>
+        </table>
     </div>
+
+    <p class="note" id="evaluationNote"></p>
+
+</section>
+
+<p class="backend">
+    <strong>Live Inference Backend:</strong> Gemini API
+</p>
+
+<section>
+
+    <h2>Submit a Support Ticket</h2>
+
+    <div class="ticket-box">
+
+        <label class="ticket-label" for="ticketInput">
+            Support Ticket
+        </label>
+
+        <textarea
+            id="ticketInput"
+            placeholder="Describe your customer support issue here..."
+        ></textarea>
+
+    </div>
+
+    <button class="analyze" id="analyzeButton">
+        Analyze Ticket
+    </button>
+
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+
+    <section class="result-section" id="resultSection" hidden>
+
+        <h2>Ticket Analysis</h2>
+
+        <div class="result-panel" id="analysisResult"></div>
+
+        <hr class="result-divider">
+
+        <h2>Suggested Customer Reply</h2>
+
+        <div class="result-panel" id="replyResult"></div>
+
+        <div class="reply-actions">
+
+            <button class="action-button" id="copyReplyButton">
+                📋 Copy Reply
+            </button>
+
+            <button class="action-button" id="regenerateButton">
+                ↻ Regenerate
+            </button>
+
+        </div>
+
+    </section>
+
+    <div class="examples-title">
+        ☷ Examples
+    </div>
+
+    <div class="chips">
+
+        <button class="chip" data-ticket="I cannot log into my account.">
+            I cannot log into my account.
+        </button>
+
+        <button class="chip" data-ticket="I was charged twice for order 5531.">
+            I was charged twice for order 5531.
+        </button>
+
+        <button class="chip" data-ticket="My package has not arrived yet.">
+            My package has not arrived yet.
+        </button>
+
+        <button class="chip" data-ticket="I want to cancel my recent purchase.">
+            I want to cancel my recent purchase.
+        </button>
+
+        <button class="chip" data-ticket="My account has been locked and I need urgent help.">
+            My account has been locked.
+        </button>
+
+        <button class="chip" data-ticket="Someone else is accessing my account without my permission.">
+            Someone is using my account.
+        </button>
+
+        <button class="chip" data-ticket="I noticed an unauthorized login from an unknown device.">
+            Unauthorized login detected.
+        </button>
+
+        <button class="chip" data-ticket="My account password was changed without my permission.">
+            My password was changed.
+        </button>
+
+        <button class="chip" data-ticket="Someone made a purchase using my account without authorization.">
+            Unauthorized purchase.
+        </button>
+
+        <button class="chip" data-ticket="I received a suspicious OTP that I did not request.">
+            Suspicious OTP received.
+        </button>
+
+        <button class="chip" data-ticket="I noticed an unknown transaction in my bank statement.">
+            Suspicious transaction.
+        </button>
+
+        <button class="chip" data-ticket="I received a phishing email asking for my account credentials.">
+            Phishing email received.
+        </button>
+
+        <button class="chip" data-ticket="My payment failed but the amount was deducted from my bank account.">
+            Payment failed but money deducted.
+        </button>
+
+        <button class="chip" data-ticket="I have not received my refund after returning the product.">
+            Refund not received.
+        </button>
+
+        <button class="chip" data-ticket="I want to dispute an unauthorized transaction.">
+            Report financial fraud.
+        </button>
+
+        <button class="chip" data-ticket="My subscription payment was deducted twice this month.">
+            Duplicate subscription charge.
+        </button>
+
+        <button class="chip" data-ticket="I received a damaged product and would like a replacement.">
+            Damaged product received.
+        </button>
+
+        <button class="chip" data-ticket="My order shows delivered but I have not received it.">
+            Order marked delivered but missing.
+        </button>
+
+        <button class="chip" data-ticket="I received the wrong item in my order.">
+            Wrong product delivered.
+        </button>
+
+        <button class="chip" data-ticket="I want to change my delivery address for an existing order.">
+            Change delivery address.
+        </button>
+
+        <button class="chip" data-ticket="My order is delayed and I need an updated delivery date.">
+            Delayed delivery.
+        </button>
+
+        <button class="chip" data-ticket="I forgot my password and need help resetting it.">
+            Forgot password.
+        </button>
+
+        <button class="chip" data-ticket="I am not receiving the verification code on my registered phone number.">
+            OTP not received.
+        </button>
+
+        <button class="chip" data-ticket="My account has been suspended and I need assistance.">
+            Account suspended.
+        </button>
+
+        <button class="chip" data-ticket="I cannot access my registered email address.">
+            Email access problem.
+        </button>
+
+        <button class="chip" data-ticket="The application crashes whenever I try to open it.">
+            Application keeps crashing.
+        </button>
+
+        <button class="chip" data-ticket="The website is loading very slowly.">
+            Website performance issue.
+        </button>
+
+        <button class="chip" data-ticket="I cannot upload documents to my account.">
+            Document upload problem.
+        </button>
+
+        <button class="chip" data-ticket="The checkout page is not working.">
+            Checkout error.
+        </button>
+
+        <button class="chip" data-ticket="I am receiving an unexpected server error while using the application.">
+            Server error.
+        </button>
+
+        <button class="chip" data-ticket="I want to cancel my subscription before the next billing cycle.">
+            Cancel subscription.
+        </button>
+
+        <button class="chip" data-ticket="I was charged for a subscription I did not purchase.">
+            Unknown subscription charge.
+        </button>
+
+        <button class="chip" data-ticket="I want to upgrade my current subscription plan.">
+            Upgrade subscription.
+        </button>
+
+        <button class="chip" data-ticket="I would like to speak with a human customer support representative.">
+            Request human support.
+        </button>
+
+        <button class="chip" data-ticket="I want to submit a complaint about the service I received.">
+            Submit a complaint.
+        </button>
+
+        <button class="chip" data-ticket="My personal information may have been accessed by someone else.">
+            Personal data security concern.
+        </button>
+
+        <button class="chip" data-ticket="I suspect someone has created an account using my personal information.">
+            Identity theft concern.
+        </button>
+
+        <button class="chip" data-ticket="I am unable to download my purchase invoice.">
+            Invoice download issue.
+        </button>
+
+        <button class="chip" data-ticket="I want to update my registered mobile number.">
+            Update mobile number.
+        </button>
+
+        <button class="chip" data-ticket="I received a product that is different from the one shown on the website.">
+            Product mismatch.
+        </button>
+
+    </div>
+
+</section>
+
+<footer>
+    TicketTriage-LoRA · Gemini API · QLoRA · Gradio
+</footer>
+
+</main>
+
+<div class="loading-overlay" id="loadingOverlay" aria-live="polite">
+
+    <div class="loading-content">
+
+        <div class="loading-spinner"></div>
+
+        <div class="loading-text" id="loadingText">
+            processing | 0.0s
+        </div>
+
+    </div>
+
 </div>
+
+<script>
+
+const RENDER_URL =
+"https://customer-support-llm-finetuning-qlora.onrender.com";
+
+const metricsTableBody =
+document.querySelector("#metricsTable tbody");
+
+const evaluationNote =
+document.getElementById("evaluationNote");
+
+const ticketInput =
+document.getElementById("ticketInput");
+
+const analyzeButton =
+document.getElementById("analyzeButton");
+
+const statusText =
+document.getElementById("status");
+
+const resultSection =
+document.getElementById("resultSection");
+
+const analysisResult =
+document.getElementById("analysisResult");
+
+const replyResult =
+document.getElementById("replyResult");
+
+let lastTicket = "";
+
+/* Evaluation Metrics */
+
+async function loadMetrics(){
+
+    try{
+
+        const response = await fetch(
+            "./eval_results.json",
+            {cache:"no-store"}
+        );
+
+        if(!response.ok){
+            throw new Error("HTTP "+response.status);
+        }
+
+        const data = await response.json();
+
+        const base = data.base;
+        const fine = data.finetuned;
+
+        if(!base || !fine){
+            throw new Error("Missing evaluation data.");
+        }
+
+        const rows = [
+
+            [
+                "Intent accuracy",
+                (base.classification.accuracy*100).toFixed(1)+"%",
+                (fine.classification.accuracy*100).toFixed(1)+"%"
+            ],
+
+            [
+                "Intent macro-F1",
+                Number(base.classification.macro_f1).toFixed(3),
+                Number(fine.classification.macro_f1).toFixed(3)
+            ],
+
+            [
+                "Priority accuracy",
+                (base.priority.accuracy*100).toFixed(1)+"%",
+                (fine.priority.accuracy*100).toFixed(1)+"%"
+            ],
+
+            [
+                "Reply ROUGE-L",
+                Number(base.reply_metrics.rouge_l).toFixed(3),
+                Number(fine.reply_metrics.rouge_l).toFixed(3)
+            ],
+
+            [
+                "Placeholder fidelity",
+                (base.reply_metrics.placeholder_fidelity*100).toFixed(1)+"%",
+                (fine.reply_metrics.placeholder_fidelity*100).toFixed(1)+"%"
+            ]
+
+        ];
+
+        metricsTableBody.innerHTML = rows.map(row=>`
+
+            <tr>
+                <td>${row[0]}</td>
+                <td>${row[1]}</td>
+                <td class="good">${row[2]}</td>
+            </tr>
+
+        `).join("");
+
+        evaluationNote.textContent =
+        `Evaluation on ${data.n_test} held-out tickets. These are recorded model evaluation results, not Gemini results.`;
+
+    }catch(error){
+
+        metricsTableBody.innerHTML = `
+            <tr>
+                <td colspan="3">
+                    Unable to load evaluation metrics. Check eval_results.json.
+                </td>
+            </tr>
+        `;
+
+        evaluationNote.textContent = "";
+
+        console.error(error);
+    }
+}
+
+/* Example Buttons */
+
+document.querySelectorAll("[data-ticket]").forEach(button=>{
+
+    button.addEventListener("click",()=>{
+
+        ticketInput.value = button.dataset.ticket;
+
+        ticketInput.focus();
+
+    });
+
+});
+
+/* Safe Markdown Rendering */
+
+function escapeHTML(value){
+
+    return String(value).replace(/[&<>"']/g,character=>({
+
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
+
+    })[character]);
+
+}
+
+function inlineMarkdown(value){
+
+    let text = escapeHTML(value);
+
+    text = text.replace(/`([^`]+)`/g,"<code>$1</code>");
+
+    text = text.replace(/\*\*(.*?)\*\*/g,"<strong>$1</strong>");
+
+    text = text.replace(/__(.*?)__/g,"<strong>$1</strong>");
+
+    text = text.replace(/\*(.*?)\*/g,"<em>$1</em>");
+
+    return text;
+
+}
+
+function markdownToHTML(markdown){
+
+    const lines = String(markdown||"")
+        .replace(/\r\n?/g,"\n")
+        .split("\n");
+
+    const output = [];
+
+    let paragraph = [];
+
+    let listType = null;
+
+    function flushParagraph(){
+
+        if(paragraph.length){
+
+            output.push(
+                "<p>"+
+                paragraph.map(inlineMarkdown).join("<br>")+
+                "</p>"
+            );
+
+            paragraph = [];
+
+        }
+
+    }
+
+    function closeList(){
+
+        if(listType){
+
+            output.push("</"+listType+">");
+
+            listType = null;
+
+        }
+
+    }
+
+    for(const rawLine of lines){
+
+        const line = rawLine.trim();
+
+        if(!line){
+
+            flushParagraph();
+
+            closeList();
+
+            continue;
+
+        }
+
+        if(/^---+$/.test(line)){
+
+            flushParagraph();
+
+            closeList();
+
+            output.push("<hr>");
+
+            continue;
+
+        }
+
+        const heading = line.match(/^(#{1,3})\s+(.+)$/);
+
+        if(heading){
+
+            flushParagraph();
+
+            closeList();
+
+            const level = Math.min(heading[1].length+1,4);
+
+            output.push(
+                "<h"+level+">"+
+                inlineMarkdown(heading[2])+
+                "</h"+level+">"
+            );
+
+            continue;
+
+        }
+
+        const unordered = line.match(/^[-*•]\s+(.+)$/);
+
+        const ordered = line.match(/^\d+[.)]\s+(.+)$/);
+
+        if(unordered || ordered){
+
+            flushParagraph();
+
+            const wantedType = unordered?"ul":"ol";
+
+            if(listType!==wantedType){
+
+                closeList();
+
+                output.push("<"+wantedType+">");
+
+                listType = wantedType;
+
+            }
+
+            output.push(
+                "<li>"+
+                inlineMarkdown((unordered||ordered)[1])+
+                "</li>"
+            );
+
+            continue;
+
+        }
+
+        closeList();
+
+        paragraph.push(line);
+
+    }
+
+    flushParagraph();
+
+    closeList();
+
+    return output.join("");
+
+}
+
+function showOutput(value){
+
+    if(Array.isArray(value)){
+
+        return value.map(item=>
+            typeof item==="string"
+            ?item
+            :JSON.stringify(item,null,2)
+        ).join("\n\n");
+
+    }
+
+    if(typeof value==="string"){
+
+        return value;
+
+    }
+
+    return JSON.stringify(value,null,2);
+
+}
+
+function splitGeminiOutput(value){
+
+    let text = showOutput(value).trim();
+
+    text = text.replace(
+        /^#{1,3}\s*ticket analysis\s*\n?/i,
+        ""
+    );
+
+    const pattern =
+    /(?:#{1,3}\s*)?(?:suggested customer reply|customer reply|reply)\s*:?\s*/i;
+
+    const match = pattern.exec(text);
+
+    if(match){
+
+        return {
+
+            analysis:text.slice(0,match.index).trim(),
+
+            reply:text.slice(match.index+match[0].length).trim()
+
+        };
+
+    }
+
+    return {
+
+        analysis:text,
+
+        reply:"The backend returned a combined result. See the analysis above."
+
+    };
+
+}
+
+/* Compact Loading Animation */
+
+let loadingTimer = null;
+
+let loadingStartTime = 0;
+
+function showLoading(){
+
+    const overlay =
+    document.getElementById("loadingOverlay");
+
+    const loadingText =
+    document.getElementById("loadingText");
+
+    if(loadingTimer){
+
+        clearInterval(loadingTimer);
+
+    }
+
+    overlay.classList.add("active");
+
+    loadingStartTime = Date.now();
+
+    loadingText.textContent = "processing | 0.0s";
+
+    loadingTimer = setInterval(()=>{
+
+        const elapsed =
+        ((Date.now()-loadingStartTime)/1000).toFixed(1);
+
+        loadingText.textContent =
+        `processing | ${elapsed}s`;
+
+    },100);
+
+}
+
+function hideLoading(){
+
+    document
+    .getElementById("loadingOverlay")
+    .classList.remove("active");
+
+    if(loadingTimer){
+
+        clearInterval(loadingTimer);
+
+        loadingTimer = null;
+
+    }
+
+}
+
+/* Ticket Analysis */
+
+async function analyzeTicket(){
+
+    const ticket = ticketInput.value.trim();
+
+    if(!ticket){
+
+        statusText.textContent =
+        "Please enter a support ticket.";
+
+        ticketInput.focus();
+
+        return;
+
+    }
+
+    lastTicket = ticket;
+
+    analyzeButton.disabled = true;
+
+    analyzeButton.textContent = "Analyzing...";
+
+    statusText.textContent = "";
+
+    resultSection.hidden = true;
+
+    showLoading();
+
+    try{
+
+        const startResponse = await fetch(
+
+            `${RENDER_URL}/gradio_api/call/run`,
+
+            {
+
+                method:"POST",
+
+                headers:{
+                    "Content-Type":"application/json"
+                },
+
+                body:JSON.stringify({
+                    data:[ticket]
+                })
+
+            }
+
+        );
+
+        if(!startResponse.ok){
+
+            throw new Error(
+                "Backend request failed: HTTP "+
+                startResponse.status
+            );
+
+        }
+
+        const startData = await startResponse.json();
+
+        if(!startData.event_id){
+
+            throw new Error(
+                "Backend did not return an event ID."
+            );
+
+        }
+
+        const eventResponse = await fetch(
+
+            `${RENDER_URL}/gradio_api/call/run/${
+                encodeURIComponent(startData.event_id)
+            }`
+
+        );
+
+        if(!eventResponse.ok){
+
+            throw new Error(
+                "Could not retrieve the analysis result."
+            );
+
+        }
+
+        const eventText = await eventResponse.text();
+
+        const dataLines = eventText
+            .split(/\r?\n/)
+            .filter(line=>line.startsWith("data:"));
+
+        if(!dataLines.length){
+
+            throw new Error(
+                "The backend returned no result."
+            );
+
+        }
+
+        const payload = JSON.parse(
+            dataLines[dataLines.length-1].slice(5).trim()
+        );
+
+        if(payload && payload.error){
+
+            throw new Error(payload.error);
+
+        }
+
+        const output =
+        Array.isArray(payload)?payload[0]:payload;
+
+        const parts = splitGeminiOutput(output);
+
+        analysisResult.innerHTML =
+        markdownToHTML(parts.analysis);
+
+        replyResult.innerHTML =
+        markdownToHTML(parts.reply);
+
+        resultSection.hidden = false;
+
+        statusText.textContent =
+        "Ticket analyzed successfully.";
+
+    }catch(error){
+
+        console.error("Ticket analysis error:",error);
+
+        statusText.textContent =
+        "Unable to analyze ticket. "+
+        error.message+
+        " Please check the Render backend.";
+
+    }finally{
+
+        hideLoading();
+
+        analyzeButton.disabled = false;
+
+        analyzeButton.textContent = "Analyze Ticket";
+
+    }
+
+}
+
+analyzeButton.addEventListener(
+    "click",
+    analyzeTicket
+);
+
+/* Copy Customer Reply */
+
+document
+.getElementById("copyReplyButton")
+.addEventListener("click",async()=>{
+
+    const text = replyResult.innerText.trim();
+
+    if(!text)return;
+
+    try{
+
+        await navigator.clipboard.writeText(text);
+
+        const button =
+        document.getElementById("copyReplyButton");
+
+        button.textContent = "✓ Copied";
+
+        setTimeout(()=>{
+
+            button.textContent = "📋 Copy Reply";
+
+        },1800);
+
+    }catch(error){
+
+        statusText.textContent =
+        "Unable to copy. Please copy manually.";
+
+    }
+
+});
+
+/* Regenerate */
+
+document
+.getElementById("regenerateButton")
+.addEventListener("click",()=>{
+
+    if(lastTicket){
+
+        ticketInput.value = lastTicket;
+
+        analyzeTicket();
+
+    }
+
+});
+
+/* Keyboard Shortcut */
+
+ticketInput.addEventListener("keydown",event=>{
+
+    if((event.ctrlKey||event.metaKey)&&event.key==="Enter"){
+
+        analyzeTicket();
+
+    }
+
+});
+
+/* Initialize */
+
+loadMetrics();
+
+</script>
 
 </body>
 </html>
