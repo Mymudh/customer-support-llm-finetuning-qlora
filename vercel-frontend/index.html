@@ -3,1398 +3,1327 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>TicketTriage-LoRA</title>
 
 <style>
-:root {
-    --bg: #0b0f19;
-    --panel: #151b29;
-    --input: #374151;
-    --text: #f8fafc;
-    --muted: #a8b4c7;
-    --accent: #5145e5;
-    --border: #334155;
+:root{
+--bg:#0b0f19;
+--panel:#151b29;
+--panel2:#202a3b;
+--input:#374151;
+--text:#f1f5f9;
+--muted:#a8b4c7;
+--accent:#5145e5;
+--border:#334155;
+--green:#22c55e;
+--shadow:0 20px 60px #0009
 }
 
-* {
-    box-sizing: border-box;
+*{box-sizing:border-box}
+
+html{scroll-behavior:smooth}
+
+body{
+margin:0;
+padding:18px 20px 24px;
+background:var(--bg);
+color:var(--text);
+font:13px/1.55 Arial,Helvetica,sans-serif
 }
 
-body {
-    margin: 0;
-    padding: 20px 18px 25px;
-    background: var(--bg);
-    color: var(--text);
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 13px;
-    line-height: 1.6;
+.container{
+width:100%;
+max-width:1480px;
+margin:auto
 }
 
-.container {
-    width: 100%;
-    max-width: 1480px;
-    margin: 0 auto;
+h1{font-size:24px;line-height:1.3;margin:0 0 7px}
+h2{font-size:17px;margin:17px 0 10px}
+
+.subtitle{
+color:var(--muted);
+font-size:13px;
+margin:4px 0
 }
 
-h1 {
-    font-size: 24px;
-    line-height: 1.3;
-    margin: 0 0 8px;
+.card{
+margin-top:16px;
+padding:14px;
+background:var(--panel);
+border:1px solid var(--border);
+border-radius:8px
 }
 
-h2 {
-    font-size: 17px;
-    line-height: 1.4;
-    margin: 0 0 12px;
+.metrics-wrap{overflow-x:auto}
+
+table{
+width:100%;
+border-collapse:collapse;
+font-size:12px
 }
 
-.subtitle {
-    color: var(--muted);
-    font-size: 13px;
-    margin: 5px 0;
+th,td{
+text-align:left;
+padding:8px 10px;
+border:1px solid var(--border)
 }
 
-.card {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    padding: 15px;
-    margin-top: 17px;
+th{background:var(--panel2)}
+.better{color:var(--green);font-weight:bold}
+.note{font-size:11px;color:var(--muted)}
+.backend{color:var(--muted);margin:13px 0}
+.backend strong{color:var(--text)}
+
+.ticket-box{
+background:var(--panel2);
+padding:9px;
+border-radius:6px
 }
 
-.metrics-wrap {
-    overflow-x: auto;
+.ticket-label{
+display:inline-block;
+background:var(--accent);
+padding:4px 8px;
+border-radius:5px;
+margin-bottom:7px;
+font-weight:bold
 }
 
-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 12px;
+textarea{
+display:block;
+width:100%;
+min-height:100px;
+resize:vertical;
+padding:11px;
+border:1px solid transparent;
+border-radius:5px;
+background:var(--input);
+color:white;
+font:13px/1.5 Arial,sans-serif
 }
 
-th, td {
-    padding: 8px 10px;
-    text-align: left;
-    border: 1px solid var(--border);
+textarea:focus{outline:2px solid #8178ff}
+
+.analyze{
+width:100%;
+margin-top:10px;
+padding:10px;
+border:0;
+border-radius:6px;
+background:var(--accent);
+color:white;
+font-size:13px;
+font-weight:bold;
+cursor:pointer
 }
 
-th {
-    background: #202a3b;
+.analyze:disabled{opacity:.65;cursor:wait}
+
+.loading-row{
+display:none;
+position:relative;
+height:34px;
+align-items:center;
+justify-content:center
 }
 
-.note {
-    color: var(--muted);
-    font-size: 11px;
-    margin-top: 9px;
+.loading-row.active{display:flex}
+
+.loader-mark{
+display:flex;
+gap:3px;
+transform:skewY(-25deg)
 }
 
-.backend {
-    color: var(--muted);
-    margin: 13px 0;
-    font-size: 12px;
+.loader-mark i{
+width:12px;
+height:6px;
+border:2px solid #8178ff;
+animation:pulse .8s ease-in-out infinite alternate
 }
 
-.backend strong {
-    color: var(--text);
+.loader-mark i:nth-child(2){animation-delay:.25s}
+
+@keyframes pulse{
+from{opacity:.3;transform:translateY(2px)}
+to{opacity:1;transform:translateY(-2px)}
 }
 
-.ticket-box {
-    background: #202a3b;
-    padding: 9px;
-    border-radius: 6px;
+#loadingTimer{
+position:absolute;
+right:6px;
+color:var(--muted);
+font:11px monospace
 }
 
-.ticket-label {
-    display: inline-block;
-    background: var(--accent);
-    padding: 4px 8px;
-    border-radius: 5px;
-    margin-bottom: 7px;
-    font-weight: 700;
-    font-size: 12px;
+.status{
+margin:4px 0;
+color:var(--muted);
+font-size:11px
 }
 
-textarea {
-    display: block;
-    width: 100%;
-    min-height: 100px;
-    resize: vertical;
-    padding: 11px;
-    border: 0;
-    border-radius: 5px;
-    outline: 1px solid transparent;
-    background: var(--input);
-    color: white;
-    font: 13px Arial, Helvetica, sans-serif;
-    line-height: 1.5;
+.result-section{margin-top:15px}
+
+.result-panel{
+background:#263244;
+border-radius:6px;
+padding:12px 14px;
+line-height:1.7;
+overflow-wrap:anywhere
 }
 
-textarea:focus {
-    outline-color: #818cf8;
+.result-panel p{margin:6px 0}
+.result-panel h3{font-size:14px;margin:10px 0 6px}
+.result-panel code{background:#172033;padding:2px 5px;border-radius:4px}
+.result-panel hr{border:0;border-top:1px solid var(--border);margin:15px 0}
+
+.reply-actions{
+display:flex;
+flex-wrap:wrap;
+gap:7px;
+margin-top:9px
 }
 
-.analyze {
-    width: 100%;
-    margin-top: 10px;
-    padding: 10px;
-    border: 0;
-    border-radius: 6px;
-    background: var(--accent);
-    color: white;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
+.small-action{
+padding:7px 10px;
+border:1px solid #475569;
+border-radius:5px;
+background:var(--panel2);
+color:var(--text);
+font-size:11px;
+cursor:pointer
 }
 
-.analyze:hover {
-    filter: brightness(1.1);
+.examples-title{
+font-weight:bold;
+font-size:14px;
+margin:18px 0 8px
 }
 
-.analyze:disabled {
-    opacity: .65;
-    cursor: wait;
+.chips{
+display:flex;
+flex-wrap:wrap;
+gap:7px
 }
 
-/* LOADING ANIMATION */
-
-.loading-row {
-    display: none;
-    position: relative;
-    width: 100%;
-    height: 36px;
-    align-items: center;
-    justify-content: center;
-    gap: 9px;
+.chip{
+background:transparent;
+color:#e2e8f0;
+border:1px solid var(--border);
+border-radius:5px;
+padding:6px 9px;
+font-size:11px;
+cursor:pointer
 }
 
-.loading-row.active {
-    display: flex;
+.chip:hover,.small-action:hover{
+background:var(--panel2);
+border-color:#64748b
 }
 
-.loading-icon {
-    display: flex;
-    align-items: center;
-    gap: 3px;
-    transform: skewY(-25deg);
+.app-footer{
+display:flex;
+justify-content:center;
+align-items:center;
+flex-wrap:wrap;
+gap:8px;
+margin:18px auto 0;
+padding:9px 5px;
+color:var(--muted);
+font-size:10px;
+border-bottom:1px solid #263244
 }
 
-.loading-icon span {
-    display: block;
-    width: 12px;
-    height: 6px;
-    border: 2px solid #7167ff;
-    animation: ticketPulse .9s ease-in-out infinite alternate;
+.app-footer a,.footer-button{
+color:var(--muted);
+text-decoration:none;
+background:none;
+border:0;
+padding:0;
+font:inherit;
+cursor:pointer
 }
 
-.loading-icon span:nth-child(2) {
-    animation-delay: .3s;
+.app-footer a:hover,.footer-button:hover{color:white}
+.dot{color:#64748b}
+
+/* Settings and API panels */
+
+.overlay{
+display:none;
+position:fixed;
+inset:0;
+z-index:1000;
+background:#000a;
+backdrop-filter:blur(4px);
+align-items:stretch;
+justify-content:flex-end
 }
 
-@keyframes ticketPulse {
-    from {
-        opacity: .35;
-        transform: translateY(3px);
-    }
+.overlay.open{display:flex}
 
-    to {
-        opacity: 1;
-        transform: translateY(-3px);
-    }
+.drawer{
+width:min(820px,96vw);
+height:100%;
+overflow-y:auto;
+background:var(--bg);
+border-left:1px solid #3b4658;
+box-shadow:var(--shadow);
+animation:slideIn .18s ease
 }
 
-#loadingTimer {
-    position: absolute;
-    right: 8px;
-    color: white;
-    font-family: monospace;
-    font-size: 11px;
+.drawer.api-drawer{width:min(1050px,98vw)}
+
+@keyframes slideIn{
+from{transform:translateX(20px);opacity:.7}
+to{transform:translateX(0);opacity:1}
 }
 
-.status {
-    color: var(--muted);
-    font-size: 11px;
-    margin: 4px 0;
+.drawer-head{
+position:sticky;
+top:0;
+z-index:2;
+display:flex;
+align-items:center;
+gap:12px;
+min-height:66px;
+padding:13px 22px;
+background:#0b0f19;
+border-bottom:1px solid var(--border)
 }
 
-.result-section {
-    margin-top: 17px;
+.drawer-head h2{
+margin:0;
+font-size:17px;
+white-space:nowrap
 }
 
-.result-panel {
-    background: #263244;
-    border-radius: 6px;
-    padding: 13px 14px;
-    font-size: 13px;
-    line-height: 1.7;
-    overflow-wrap: anywhere;
+.drawer-url{
+color:#7167ff;
+text-decoration:none;
+overflow-wrap:anywhere;
+font-size:15px
 }
 
-.result-panel p {
-    margin: 6px 0;
+.drawer-close{
+margin-left:auto;
+border:0;
+background:transparent;
+color:white;
+font-size:25px;
+line-height:1;
+cursor:pointer;
+padding:2px 5px
 }
 
-.result-panel h2,
-.result-panel h3 {
-    font-size: 14px;
-    margin: 10px 0 6px;
+.drawer-section{
+padding:19px 23px 21px;
+border-bottom:1px solid var(--border)
 }
 
-.result-panel ul,
-.result-panel ol {
-    padding-left: 21px;
+.drawer-section h3{
+font-size:18px;
+font-weight:500;
+margin:0 0 13px
 }
 
-.result-panel code {
-    background: #172033;
-    padding: 2px 5px;
-    border-radius: 4px;
+.drawer-section p{
+font-size:12px;
+color:var(--muted);
+line-height:1.7
 }
 
-.result-divider {
-    border: 0;
-    border-top: 1px solid var(--border);
-    margin: 18px 0;
+.theme-options{
+display:flex;
+gap:8px;
+flex-wrap:wrap
 }
 
-.reply-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 10px;
+.theme-choice,.tab-button,.outline-button{
+border:1px solid #3b4658;
+border-radius:6px;
+background:transparent;
+color:var(--muted);
+padding:7px 11px;
+font-size:12px;
+cursor:pointer
 }
 
-.action-button {
-    padding: 7px 11px;
-    border: 1px solid #475569;
-    border-radius: 5px;
-    background: #202a3b;
-    color: white;
-    font-size: 11px;
-    cursor: pointer;
+.theme-choice.active,.tab-button.active{
+border-color:#9ca3af;
+color:var(--text);
+background:#202a3b
 }
 
-.action-button:hover {
-    background: #334155;
+.language-select{
+width:100%;
+padding:10px 12px;
+background:var(--input);
+color:white;
+border:0;
+border-radius:5px;
+font-size:12px
 }
 
-/* EXAMPLES */
-
-.examples-title {
-    font-weight: 700;
-    font-size: 15px;
-    margin: 19px 0 9px;
+.info-box{
+padding:11px 13px;
+background:#151b29;
+border:1px solid var(--border);
+border-radius:6px;
+color:var(--muted);
+font-size:12px
 }
 
-.chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 7px;
+.record-controls{
+display:flex;
+gap:8px;
+flex-wrap:wrap;
+margin-top:12px
 }
 
-.chip {
-    background: transparent;
-    color: #e2e8f0;
-    border: 1px solid var(--border);
-    border-radius: 5px;
-    padding: 6px 9px;
-    font-size: 11px;
-    cursor: pointer;
+.record-status{
+font-size:11px;
+color:var(--muted);
+margin-top:8px
 }
 
-.chip:hover {
-    background: #202a3b;
-    border-color: #64748b;
+.api-intro{
+padding:16px 22px 7px;
+color:var(--text);
+font-size:13px
 }
 
-/* COMPACT FOOTER */
-
-.app-footer {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin: 18px auto 0;
-    padding: 10px 5px;
-    color: var(--muted);
-    font-size: 10px;
-    border-bottom: 1px solid #263244;
+.api-tabs{
+display:flex;
+gap:7px;
+flex-wrap:wrap;
+padding:8px 22px 15px
 }
 
-.app-footer a,
-.settings-button {
-    color: var(--muted);
-    text-decoration: none;
-    background: transparent;
-    border: none;
-    font: inherit;
-    cursor: pointer;
-    transition: color .2s ease;
+.api-content{padding:0 22px 22px}
+.api-content h3{font-size:15px;margin:15px 0 8px}
+.api-content p{font-size:12px;color:var(--muted)}
+
+.code-card{
+position:relative;
+background:#202a3b;
+border:1px solid #334155;
+border-radius:6px;
+padding:13px 44px 13px 13px;
+margin:9px 0;
+overflow:auto
 }
 
-.app-footer a:hover,
-.settings-button:hover {
-    color: white;
+.code-card pre{
+margin:0;
+white-space:pre-wrap;
+overflow-wrap:anywhere;
+color:#e2e8f0;
+font:12px/1.6 Consolas,monospace
 }
 
-.footer-divider {
-    color: #64748b;
+.copy-code{
+position:absolute;
+top:8px;
+right:8px;
+padding:4px 7px;
+border:0;
+border-radius:4px;
+background:#475569;
+color:white;
+font-size:10px;
+cursor:pointer
 }
 
-/* SETTINGS POPUP */
-
-.settings-backdrop {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    background: rgba(0, 0, 0, .65);
-    align-items: center;
-    justify-content: center;
-    padding: 15px;
+.api-meta{
+border-top:1px solid var(--border);
+padding:12px 0;
+margin-top:15px;
+font-size:12px
 }
 
-.settings-backdrop.open {
-    display: flex;
+.api-meta strong{color:white}
+
+.github-grid{
+display:grid;
+grid-template-columns:repeat(2,minmax(0,1fr));
+gap:9px;
+margin-top:12px
 }
 
-.settings-modal {
-    width: 100%;
-    max-width: 380px;
-    background: #151b29;
-    border: 1px solid #334155;
-    border-radius: 10px;
-    padding: 17px;
-    box-shadow: 0 15px 45px rgba(0, 0, 0, .4);
-    animation: settingsAppear .2s ease;
+.github-feature{
+padding:12px;
+background:#151b29;
+border:1px solid var(--border);
+border-radius:7px
 }
 
-@keyframes settingsAppear {
-    from {
-        opacity: 0;
-        transform: translateY(8px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+.github-feature strong{
+display:block;
+font-size:12px;
+margin-bottom:4px
 }
 
-.settings-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px solid #334155;
-    padding-bottom: 10px;
+.github-feature span{
+font-size:11px;
+color:var(--muted)
 }
 
-.settings-header h3 {
-    margin: 0;
-    font-size: 15px;
+.github-actions{
+display:flex;
+flex-wrap:wrap;
+gap:8px;
+margin-top:15px
 }
 
-.close-settings {
-    background: transparent;
-    border: none;
-    color: white;
-    font-size: 23px;
-    cursor: pointer;
+.primary-link,.secondary-link{
+display:inline-block;
+padding:8px 12px;
+border-radius:5px;
+text-decoration:none;
+font-size:12px
 }
 
-.settings-content {
-    padding-top: 10px;
+.primary-link{background:var(--accent);color:white}
+.secondary-link{border:1px solid var(--border);color:var(--text)}
+
+.toast{
+position:fixed;
+left:50%;
+bottom:22px;
+transform:translateX(-50%);
+z-index:2000;
+background:#202a3b;
+border:1px solid var(--border);
+padding:8px 13px;
+border-radius:6px;
+color:white;
+font-size:11px;
+display:none
 }
 
-.setting-item {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 9px 0;
-    border-bottom: 1px solid #263244;
-    font-size: 11px;
+.toast.show{display:block}
+
+body.light-theme{
+--bg:#f3f5f9;
+--panel:#fff;
+--panel2:#e8edf5;
+--input:#e2e8f0;
+--text:#172033;
+--muted:#526078;
+--border:#cbd5e1;
+color:var(--text)
 }
 
-.setting-item span {
-    color: var(--muted);
-}
+body.light-theme textarea{color:#172033}
+body.light-theme .result-panel{background:#e8edf5;color:#172033}
+body.light-theme .chip{color:#263244}
 
-.setting-item strong {
-    color: var(--text);
-    text-align: right;
-}
+body.light-theme .drawer,
+body.light-theme .drawer-head{background:#f8fafc}
 
-.api-link {
-    display: block;
-    margin-top: 14px;
-    padding: 8px;
-    text-align: center;
-    border-radius: 5px;
-    background: var(--accent);
-    color: white;
-    text-decoration: none;
-    font-size: 11px;
-}
+body.light-theme .drawer-head{border-color:#cbd5e1}
+body.light-theme .drawer-section{border-color:#cbd5e1}
+body.light-theme .code-card{background:#e8edf5}
+body.light-theme .code-card pre{color:#172033}
 
-.api-link:hover {
-    background: #6257f0;
-}
+body.light-theme .info-box,
+body.light-theme .github-feature{background:#f1f5f9}
 
-[hidden] {
-    display: none !important;
-}
+body.light-theme .drawer-close{color:#172033}
 
-footer {
-    text-align: center;
-}
-
-/* RESPONSIVE */
-
-@media (max-width: 700px) {
-    body {
-        padding: 14px 10px 20px;
-    }
-
-    h1 {
-        font-size: 21px;
-    }
-
-    h2 {
-        font-size: 16px;
-    }
-
-    .card {
-        padding: 11px;
-    }
-
-    textarea {
-        min-height: 90px;
-    }
-
-    #loadingTimer {
-        right: 2px;
-        font-size: 10px;
-    }
-
-    .app-footer {
-        gap: 6px;
-        font-size: 9px;
-    }
+@media(max-width:650px){
+body{padding:14px 11px 20px}
+h1{font-size:21px}
+.card{padding:11px}
+.drawer-head{padding:12px 14px;gap:8px}
+.drawer-head h2{font-size:14px}
+.drawer-url{font-size:11px}
+.drawer-section{padding:16px}
+.api-intro,.api-content{padding-left:14px;padding-right:14px}
+.api-tabs{padding-left:14px}
+.github-grid{grid-template-columns:1fr}
+#loadingTimer{right:0;font-size:10px}
 }
 </style>
 </head>
 
 <body>
-
 <main class="container">
 
 <header>
-    <h1>🎫 TicketTriage-LoRA</h1>
-
-    <p class="subtitle">
-        AI-powered customer support ticket classification and automated response generation.
-    </p>
-
-    <p class="subtitle">
-        QLoRA + DoRA fine-tuned Qwen3-8B evaluation results with Gemini-powered live ticket inference.
-    </p>
+<h1>🎫 TicketTriage-LoRA</h1>
+<p class="subtitle">AI-powered customer support ticket classification and automated response generation.</p>
+<p class="subtitle">QLoRA + DoRA fine-tuned Qwen3-8B evaluation results with Gemini-powered live ticket inference.</p>
 </header>
 
-<!-- EVALUATION METRICS -->
-
 <section class="card">
-
-    <h2>Evaluation Metrics</h2>
-
-    <div class="metrics-wrap">
-
-        <table id="metricsTable">
-
-            <thead>
-                <tr>
-                    <th>Metric</th>
-                    <th>Base</th>
-                    <th>Fine-tuned</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                <tr>
-                    <td colspan="3">Loading evaluation results...</td>
-                </tr>
-            </tbody>
-
-        </table>
-
-    </div>
-
-    <p class="note" id="evaluationNote"></p>
-
+<h2>Evaluation Metrics</h2>
+<div class="metrics-wrap">
+<table id="metricsTable">
+<tbody>
+<tr><td>Loading evaluation results...</td></tr>
+</tbody>
+</table>
+</div>
+<p class="note" id="evaluationNote"></p>
 </section>
 
-<p class="backend">
-    <strong>Live Inference Backend:</strong> Gemini API
-</p>
-
-<!-- TICKET INPUT -->
+<p class="backend"><strong>Live Inference Backend:</strong> Gemini API</p>
 
 <section>
+<h2>Submit a Support Ticket</h2>
 
-    <h2>Submit a Support Ticket</h2>
+<div class="ticket-box">
+<label class="ticket-label" for="ticketInput">Support Ticket</label>
+<textarea id="ticketInput" placeholder="Example: I was charged twice for my order. Please help me."></textarea>
+</div>
 
-    <div class="ticket-box">
+<button class="analyze" id="analyzeButton" type="button">Analyze Ticket</button>
 
-        <label class="ticket-label" for="ticketInput">
-            Support Ticket
-        </label>
+<div class="loading-row" id="loadingRow" aria-live="polite">
+<div class="loader-mark"><i></i><i></i></div>
+<span id="loadingTimer">Processing...</span>
+</div>
 
-        <textarea
-            id="ticketInput"
-            placeholder="Describe your customer support issue here..."
-        ></textarea>
+<p class="status" id="status" role="status" aria-live="polite"></p>
 
-    </div>
+<section class="result-section" id="resultSection" hidden>
+<h2>Ticket Analysis</h2>
+<div class="result-panel" id="analysisResult"></div>
+<hr>
+<h2>Suggested Customer Reply</h2>
+<div class="result-panel" id="replyResult"></div>
 
-    <button class="analyze" id="analyzeButton">
-        Analyze Ticket
-    </button>
-
-    <!-- LOADING BELOW BUTTON -->
-
-    <div class="loading-row" id="loadingRow">
-
-        <div class="loading-icon">
-            <span></span>
-            <span></span>
-        </div>
-
-        <span id="loadingTimer">
-            Processing your ticket...
-        </span>
-
-    </div>
-
-    <p class="status" id="status" role="status" aria-live="polite"></p>
-
-    <!-- ANALYSIS RESULTS -->
-
-    <section class="result-section" id="resultSection" hidden>
-
-        <h2>Ticket Analysis</h2>
-
-        <div class="result-panel" id="analysisResult"></div>
-
-        <hr class="result-divider">
-
-        <h2>Suggested Customer Reply</h2>
-
-        <div class="result-panel" id="replyResult"></div>
-
-        <div class="reply-actions">
-
-            <button class="action-button" id="copyReplyButton">
-                📋 Copy Reply
-            </button>
-
-            <button class="action-button" id="regenerateButton">
-                ↻ Regenerate
-            </button>
-
-        </div>
-
-    </section>
-
-    <!-- EXAMPLE TICKETS -->
-
-    <div class="examples-title">
-        ☷ Examples
-    </div>
-
-    <div class="chips">
-
-        <button class="chip" data-ticket="I cannot log into my account.">
-            I cannot log into my account.
-        </button>
-
-        <button class="chip" data-ticket="Someone else is accessing my account without my permission.">
-            Someone is using my account.
-        </button>
-
-        <button class="chip" data-ticket="I noticed an unauthorized transaction in my bank statement.">
-            Suspicious transaction.
-        </button>
-
-        <button class="chip" data-ticket="I was charged twice for order 5531.">
-            Duplicate payment.
-        </button>
-
-        <button class="chip" data-ticket="My payment failed but the amount was deducted from my bank account.">
-            Payment failed but money deducted.
-        </button>
-
-        <button class="chip" data-ticket="I have not received my refund after returning the product.">
-            Refund not received.
-        </button>
-
-        <button class="chip" data-ticket="My package has not arrived yet.">
-            Package not delivered.
-        </button>
-
-        <button class="chip" data-ticket="My order shows delivered but I have not received it.">
-            Order marked delivered but missing.
-        </button>
-
-        <button class="chip" data-ticket="I want to cancel my recent purchase.">
-            Cancel my purchase.
-        </button>
-
-        <button class="chip" data-ticket="My account has been locked and I need urgent help.">
-            Account locked.
-        </button>
-
-        <button class="chip" data-ticket="I received a suspicious OTP that I did not request.">
-            Suspicious OTP received.
-        </button>
-
-        <button class="chip" data-ticket="The application crashes whenever I try to open it.">
-            Application keeps crashing.
-        </button>
-
-        <button class="chip" data-ticket="The website is loading very slowly.">
-            Website performance issue.
-        </button>
-
-        <button class="chip" data-ticket="I cannot upload documents to my account.">
-            Document upload problem.
-        </button>
-
-        <button class="chip" data-ticket="I would like to speak with a human customer support representative.">
-            Request human support.
-        </button>
-
-    </div>
-
+<div class="reply-actions">
+<button class="small-action" id="copyReplyButton" type="button">📋 Copy Reply</button>
+<button class="small-action" id="regenerateButton" type="button">↻ Regenerate</button>
+</div>
 </section>
 
-<!-- FOOTER -->
+<div class="examples-title">☷ Examples</div>
+
+<div class="chips" id="examples">
+<button class="chip" data-ticket="I cannot log into my account.">Cannot log into my account</button>
+<button class="chip" data-ticket="Someone else is accessing my account without my permission.">Someone is using my account</button>
+<button class="chip" data-ticket="I noticed an unauthorized transaction in my bank statement.">Suspicious transaction</button>
+<button class="chip" data-ticket="I was charged twice for order 5531.">Duplicate payment</button>
+<button class="chip" data-ticket="My payment failed but the amount was deducted from my bank account.">Payment failed but money deducted</button>
+<button class="chip" data-ticket="I have not received my refund after returning the product.">Refund not received</button>
+<button class="chip" data-ticket="My package has not arrived yet.">Package not delivered</button>
+<button class="chip" data-ticket="My order shows delivered but I have not received it.">Order marked delivered but missing</button>
+<button class="chip" data-ticket="I want to cancel my recent purchase.">Cancel my purchase</button>
+<button class="chip" data-ticket="My account has been locked and I need urgent help.">Account locked</button>
+<button class="chip" data-ticket="I received a suspicious OTP that I did not request.">Suspicious OTP received</button>
+<button class="chip" data-ticket="The application crashes whenever I try to open it.">Application keeps crashing</button>
+<button class="chip" data-ticket="The website is loading very slowly.">Website performance issue</button>
+<button class="chip" data-ticket="I cannot upload documents to my account.">Document upload problem</button>
+<button class="chip" data-ticket="I would like to speak with a human customer support representative.">Request human support</button>
+</div>
+</section>
 
 <footer class="app-footer">
-
-    <a
-        href="https://customer-support-llm-finetuning-qlora.onrender.com/gradio_api"
-        target="_blank"
-        rel="noopener noreferrer"
-    >
-        Use via API 🔌
-    </a>
-
-    <span class="footer-divider">·</span>
-
-    <a
-        href="https://www.gradio.app"
-        target="_blank"
-        rel="noopener noreferrer"
-    >
-        Built with Gradio 🟡
-    </a>
-
-    <span class="footer-divider">·</span>
-
-    <button
-        type="button"
-        id="settingsButton"
-        class="settings-button"
-    >
-        Settings ⚙️
-    </button>
-
+<button class="footer-button" id="apiOpen">Use via API 🔌</button>
+<span class="dot">·</span>
+<a href="https://www.gradio.app/" target="_blank" rel="noopener noreferrer">Built with Gradio 🟡</a>
+<span class="dot">·</span>
+<button class="footer-button" id="githubOpen">GitHub ↗</button>
+<span class="dot">·</span>
+<button class="footer-button" id="settingsOpen">Settings ⚙️</button>
 </footer>
 
 </main>
 
-<!-- SETTINGS POPUP -->
+<!-- SETTINGS DRAWER -->
+<div class="overlay" id="settingsOverlay" aria-hidden="true">
+<aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
 
-<div class="settings-backdrop" id="settingsBackdrop">
-
-    <div
-        class="settings-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="settingsTitle"
-    >
-
-        <div class="settings-header">
-
-            <h3 id="settingsTitle">
-                ⚙️ Application Settings
-            </h3>
-
-            <button
-                type="button"
-                id="closeSettings"
-                class="close-settings"
-                aria-label="Close settings"
-            >
-                ×
-            </button>
-
-        </div>
-
-        <div class="settings-content">
-
-            <div class="setting-item">
-                <span>Application</span>
-                <strong>TicketTriage-LoRA</strong>
-            </div>
-
-            <div class="setting-item">
-                <span>Inference Provider</span>
-                <strong>Gemini API</strong>
-            </div>
-
-            <div class="setting-item">
-                <span>Backend</span>
-                <strong>Render</strong>
-            </div>
-
-            <div class="setting-item">
-                <span>Framework</span>
-                <strong>Gradio</strong>
-            </div>
-
-            <div class="setting-item">
-                <span>Keyboard Shortcut</span>
-                <strong>Ctrl + Enter</strong>
-            </div>
-
-            <a
-                class="api-link"
-                href="https://customer-support-llm-finetuning-qlora.onrender.com/gradio_api"
-                target="_blank"
-                rel="noopener noreferrer"
-            >
-                Open API ↗
-            </a>
-
-        </div>
-
-    </div>
-
+<div class="drawer-head">
+<span>⚙️</span>
+<h2 id="settingsTitle">Settings</h2>
+<a class="drawer-url" href="https://customer-support-llm-finetuning-qlora.onrender.com/" target="_blank" rel="noopener noreferrer">https://customer-support-llm-finetuning-qlora.onrender.com/</a>
+<button class="drawer-close" data-close="settingsOverlay" aria-label="Close settings">×</button>
 </div>
 
-<script>
+<section class="drawer-section">
+<h3>Display Theme</h3>
+<div class="theme-options">
+<button class="theme-choice" data-theme="light">☀ Light</button>
+<button class="theme-choice active" data-theme="dark">◐ Dark</button>
+<button class="theme-choice" data-theme="system">▤ System</button>
+</div>
+</section>
 
-/* CONFIGURATION */
+<section class="drawer-section">
+<h3>Language</h3>
+<select class="language-select" id="languageSelect">
+<option value="English">English</option>
+<option value="Hindi">Hindi</option>
+<option value="Telugu">Telugu</option>
+</select>
+<p id="languageNote">The application interface currently uses English. Language selection is saved in this browser.</p>
+</section>
 
-const RENDER_URL =
-"https://customer-support-llm-finetuning-qlora.onrender.com";
+<section class="drawer-section">
+<h3>Progressive Web App</h3>
+<div class="info-box">
+This Vercel frontend is currently a standard web page. Installable PWA support requires a web app manifest, service worker, and suitable hosting configuration.
+</div>
+</section>
 
-const metricsTableBody =
-document.querySelector("#metricsTable tbody");
+<section class="drawer-section">
+<h3>Screen Studio <span style="font-size:10px;background:#5145e5;padding:3px 6px;border-radius:10px">BETA</span></h3>
+<p>Record a walkthrough of this application using your browser's screen-sharing permission. Your recording stays on your device.</p>
+<div class="record-controls">
+<button class="outline-button" id="startRecording">⦿ Start Recording</button>
+<button class="outline-button" id="stopRecording" disabled>■ Stop Recording</button>
+</div>
+<p class="record-status" id="recordStatus">Screen recording has not started.</p>
+</section>
 
-const evaluationNote =
-document.getElementById("evaluationNote");
+</aside>
+</div>
 
-const ticketInput =
-document.getElementById("ticketInput");
+<!-- API DOCUMENTATION DRAWER -->
+<div class="overlay" id="apiOverlay" aria-hidden="true">
+<aside class="drawer api-drawer" role="dialog" aria-modal="true" aria-labelledby="apiTitle">
 
-const analyzeButton =
-document.getElementById("analyzeButton");
+<div class="drawer-head">
+<span>🔌</span>
+<h2 id="apiTitle">API documentation</h2>
+<a class="drawer-url" href="https://customer-support-llm-finetuning-qlora.onrender.com/" target="_blank" rel="noopener noreferrer">https://customer-support-llm-finetuning-qlora.onrender.com/</a>
+<button class="drawer-close" data-close="apiOverlay" aria-label="Close API documentation">×</button>
+</div>
 
-const statusText =
-document.getElementById("status");
+<div class="api-intro">Choose one of the following ways to interact with the API.</div>
 
-const resultSection =
-document.getElementById("resultSection");
+<div class="api-tabs" role="tablist">
+<button class="tab-button active" data-api-tab="python">🐍 Python</button>
+<button class="tab-button" data-api-tab="javascript">🟨 JavaScript</button>
+<button class="tab-button" data-api-tab="curl">🌐 cURL</button>
+<button class="tab-button" data-api-tab="mcp">◈ MCP</button>
+</div>
 
-const analysisResult =
-document.getElementById("analysisResult");
+<div class="api-content">
 
-const replyResult =
-document.getElementById("replyResult");
+<div id="apiPython" class="api-pane">
+<p>1. Install the Python client if it is not already installed.</p>
+<div class="code-card">
+<button class="copy-code">Copy</button>
+<pre>pip install gradio_client</pre>
+</div>
 
-let lastTicket = "";
+<p>2. Call the <strong>/run</strong> endpoint with a support ticket.</p>
+<div class="code-card">
+<button class="copy-code">Copy</button>
+<pre>from gradio_client import Client
 
-/* EVALUATION METRICS */
+client = Client("https://customer-support-llm-finetuning-qlora.onrender.com/")
+result = client.predict(
+    ticket="I was charged twice for order 5531.",
+    api_name="/run"
+)
+print(result)</pre>
+</div>
+</div>
 
-async function loadMetrics() {
+<div id="apiJavascript" class="api-pane" hidden>
+<p>Send a ticket from JavaScript using the same Gradio API endpoint used by this frontend.</p>
+<div class="code-card">
+<button class="copy-code">Copy</button>
+<pre>const base = "https://customer-support-llm-finetuning-qlora.onrender.com";
 
-    try {
-
-        const response = await fetch(
-            "./eval_results.json",
-            { cache: "no-store" }
-        );
-
-        if (!response.ok) {
-            throw new Error("HTTP " + response.status);
-        }
-
-        const data = await response.json();
-
-        const base = data.base;
-        const fine = data.finetuned;
-
-        if (!base || !fine) {
-            throw new Error("Missing evaluation data.");
-        }
-
-        const rows = [
-
-            [
-                "Intent accuracy",
-                (base.classification.accuracy * 100).toFixed(1) + "%",
-                (fine.classification.accuracy * 100).toFixed(1) + "%"
-            ],
-
-            [
-                "Intent macro-F1",
-                Number(base.classification.macro_f1).toFixed(3),
-                Number(fine.classification.macro_f1).toFixed(3)
-            ],
-
-            [
-                "Priority accuracy",
-                (base.priority.accuracy * 100).toFixed(1) + "%",
-                (fine.priority.accuracy * 100).toFixed(1) + "%"
-            ],
-
-            [
-                "Reply ROUGE-L",
-                Number(base.reply_metrics.rouge_l).toFixed(3),
-                Number(fine.reply_metrics.rouge_l).toFixed(3)
-            ],
-
-            [
-                "Placeholder fidelity",
-                (base.reply_metrics.placeholder_fidelity * 100).toFixed(1) + "%",
-                (fine.reply_metrics.placeholder_fidelity * 100).toFixed(1) + "%"
-            ]
-
-        ];
-
-        metricsTableBody.innerHTML = rows.map(row => `
-            <tr>
-                <td>${row[0]}</td>
-                <td>${row[1]}</td>
-                <td><strong>${row[2]}</strong></td>
-            </tr>
-        `).join("");
-
-        evaluationNote.textContent =
-        `Evaluation on ${data.n_test} held-out tickets. These are recorded model evaluation results, not Gemini results.`;
-
-    } catch (error) {
-
-        console.error("Metrics error:", error);
-
-        metricsTableBody.innerHTML = `
-            <tr>
-                <td colspan="3">
-                    Unable to load evaluation metrics. Check eval_results.json.
-                </td>
-            </tr>
-        `;
-
-        evaluationNote.textContent = "";
-
-    }
-
-}
-
-/* EXAMPLE TICKETS */
-
-document.querySelectorAll("[data-ticket]").forEach(button => {
-
-    button.addEventListener("click", () => {
-
-        ticketInput.value = button.dataset.ticket;
-
-        ticketInput.focus();
-
-    });
-
+const start = await fetch(`${base}/gradio_api/call/run`, {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ data: ["I was charged twice for order 5531."] })
 });
 
-/* MARKDOWN RENDERING */
+const { event_id } = await start.json();
+const result = await fetch(`${base}/gradio_api/call/run/${event_id}`);
+console.log(await result.text());</pre>
+</div>
+</div>
 
-function escapeHTML(value) {
+<div id="apiCurl" class="api-pane" hidden>
+<p>Start a prediction request using cURL.</p>
+<div class="code-card">
+<button class="copy-code">Copy</button>
+<pre>curl -X POST \
+  "https://customer-support-llm-finetuning-qlora.onrender.com/gradio_api/call/run" \
+  -H "Content-Type: application/json" \
+  -d '{"data":["I was charged twice for order 5531."]}'</pre>
+</div>
+<p>The response contains an event ID. Use it with the GET endpoint to retrieve the result.</p>
+</div>
 
-    return String(value).replace(/[&<>"']/g, character => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-    })[character]);
+<div id="apiMcp" class="api-pane" hidden>
+<p>MCP integration is not confirmed as configured for this deployment. Use the documented Gradio HTTP API above unless you have separately configured an MCP server.</p>
+<div class="info-box">
+API endpoint: <strong>POST /gradio_api/call/run</strong><br>
+Input: one ticket string in the data array.<br>
+Result: event ID followed by the streamed prediction result.
+</div>
+</div>
 
+<div class="api-meta">
+<strong>API name:</strong> <code>/run</code><br>
+<strong>Accepts:</strong> 1 required parameter — <code>ticket</code> (string)<br>
+<strong>Backend:</strong> Gradio on Render
+</div>
+
+<p>
+<a class="secondary-link" href="https://customer-support-llm-finetuning-qlora.onrender.com/" target="_blank" rel="noopener noreferrer">Open live backend ↗</a>
+</p>
+
+</div>
+</aside>
+</div>
+
+<!-- GITHUB PROJECT DRAWER -->
+<div class="overlay" id="githubOverlay" aria-hidden="true">
+<aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="githubTitle">
+
+<div class="drawer-head">
+<span>🐙</span>
+<h2 id="githubTitle">GitHub Project</h2>
+<a class="drawer-url" href="https://github.com/Mymudh/customer-support-llm-finetuning-qlora" target="_blank" rel="noopener noreferrer">Mymudh / customer-support-llm-finetuning-qlora</a>
+<button class="drawer-close" data-close="githubOverlay" aria-label="Close GitHub panel">×</button>
+</div>
+
+<section class="drawer-section">
+<h3>TicketTriage-LoRA</h3>
+<p>Customer-support ticket classification and response generation project. The project combines fine-tuning evaluation with a Gemini-powered live inference interface.</p>
+
+<div class="github-grid">
+<div class="github-feature">
+<strong>🧠 Model Training</strong>
+<span>QLoRA / DoRA fine-tuning workflow for Qwen3-8B.</span>
+</div>
+
+<div class="github-feature">
+<strong>🎯 Ticket Classification</strong>
+<span>Intent, priority, priority reason, and department.</span>
+</div>
+
+<div class="github-feature">
+<strong>✍️ Reply Generation</strong>
+<span>Generate a customer-facing support response.</span>
+</div>
+
+<div class="github-feature">
+<strong>📊 Evaluation</strong>
+<span>Compare base and fine-tuned evaluation metrics.</span>
+</div>
+
+<div class="github-feature">
+<strong>⚡ Live Inference</strong>
+<span>Gemini API connected through the Gradio backend.</span>
+</div>
+
+<div class="github-feature">
+<strong>🌐 Web Interface</strong>
+<span>Responsive frontend hosted on Vercel.</span>
+</div>
+</div>
+
+<div class="github-actions">
+<a class="primary-link" href="https://github.com/Mymudh/customer-support-llm-finetuning-qlora" target="_blank" rel="noopener noreferrer">Open GitHub Repository ↗</a>
+<a class="secondary-link" href="https://github.com/Mymudh/customer-support-llm-finetuning-qlora/issues" target="_blank" rel="noopener noreferrer">View Issues ↗</a>
+</div>
+</section>
+
+<section class="drawer-section">
+<h3>Project Links</h3>
+<p>
+<strong>Live frontend:</strong> This Vercel website<br>
+<strong>Backend:</strong> Render deployment<br>
+<strong>API:</strong> Gradio prediction endpoint
+</p>
+</section>
+
+</aside>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const RENDER_URL="https://customer-support-llm-finetuning-qlora.onrender.com";
+const GITHUB_URL="https://github.com/Mymudh/customer-support-llm-finetuning-qlora";
+
+let lastTicket="";
+let requestStartedAt=0;
+let timerInterval=null;
+let screenRecorder=null;
+let screenStream=null;
+let recordedChunks=[];
+
+function escapeHTML(value){
+return String(value).replace(/[&<>"']/g,ch=>({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+}[ch]));
 }
 
-function inlineMarkdown(value) {
-
-    let text = escapeHTML(value);
-
-    text = text.replace(/`([^`]+)`/g, "<code>$1</code>");
-
-    text = text.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
-
-    text = text.replace(/__(.*?)__/g, "<strong>$1</strong>");
-
-    text = text.replace(/\*(.*?)\*/g, "<em>$1</em>");
-
-    return text;
-
+function inlineMarkdown(value){
+return escapeHTML(value)
+.replace(/`([^`]+)`/g,"<code>$1</code>")
+.replace(/\*\*(.*?)\*\*/g,"<strong>$1</strong>")
+.replace(/\*(.*?)\*/g,"<em>$1</em>");
 }
 
-function markdownToHTML(markdown) {
+function markdownToHTML(markdown){
+const lines=String(markdown||"").replace(/\r\n?/g,"\n").split("\n");
+let html="",paragraph=[],list=null;
 
-    const lines = String(markdown || "")
-        .replace(/\r\n?/g, "\n")
-        .split("\n");
+const flush=()=>{
+if(paragraph.length){
+html+="<p>"+paragraph.map(inlineMarkdown).join("<br>")+"</p>";
+paragraph=[];
+}
+};
 
-    const output = [];
+const close=()=>{
+if(list){
+html+="</"+list+">";
+list=null;
+}
+};
 
-    let paragraph = [];
-    let listType = null;
+for(const raw of lines){
+const line=raw.trim();
 
-    function flushParagraph() {
-
-        if (paragraph.length) {
-
-            output.push(
-                "<p>" +
-                paragraph.map(inlineMarkdown).join("<br>") +
-                "</p>"
-            );
-
-            paragraph = [];
-
-        }
-
-    }
-
-    function closeList() {
-
-        if (listType) {
-
-            output.push("</" + listType + ">");
-
-            listType = null;
-
-        }
-
-    }
-
-    for (const rawLine of lines) {
-
-        const line = rawLine.trim();
-
-        if (!line) {
-
-            flushParagraph();
-            closeList();
-
-            continue;
-
-        }
-
-        if (/^---+$/.test(line)) {
-
-            flushParagraph();
-            closeList();
-
-            output.push("<hr>");
-
-            continue;
-
-        }
-
-        const heading = line.match(/^(#{1,3})\s+(.+)$/);
-
-        if (heading) {
-
-            flushParagraph();
-            closeList();
-
-            const level = Math.min(heading[1].length + 1, 4);
-
-            output.push(
-                "<h" + level + ">" +
-                inlineMarkdown(heading[2]) +
-                "</h" + level + ">"
-            );
-
-            continue;
-
-        }
-
-        const unordered = line.match(/^[-*•]\s+(.+)$/);
-
-        const ordered = line.match(/^\d+[.)]\s+(.+)$/);
-
-        if (unordered || ordered) {
-
-            flushParagraph();
-
-            const wantedType = unordered ? "ul" : "ol";
-
-            if (listType !== wantedType) {
-
-                closeList();
-
-                output.push("<" + wantedType + ">");
-
-                listType = wantedType;
-
-            }
-
-            output.push(
-                "<li>" +
-                inlineMarkdown((unordered || ordered)[1]) +
-                "</li>"
-            );
-
-            continue;
-
-        }
-
-        closeList();
-
-        paragraph.push(line);
-
-    }
-
-    flushParagraph();
-    closeList();
-
-    return output.join("");
-
+if(!line){
+flush();
+close();
+continue;
 }
 
-function showOutput(value) {
-
-    if (Array.isArray(value)) {
-
-        return value.map(item =>
-            typeof item === "string"
-                ? item
-                : JSON.stringify(item, null, 2)
-        ).join("\n\n");
-
-    }
-
-    if (typeof value === "string") {
-        return value;
-    }
-
-    return JSON.stringify(value, null, 2);
-
+if(/^---+$/.test(line)){
+flush();
+close();
+html+="<hr>";
+continue;
 }
 
-function splitGeminiOutput(value) {
+const heading=line.match(/^(#{1,3})\s+(.+)$/);
 
-    let text = showOutput(value).trim();
-
-    text = text.replace(
-        /^#{1,3}\s*ticket analysis\s*\n?/i,
-        ""
-    );
-
-    const pattern =
-    /(?:#{1,3}\s*)?(?:suggested customer reply|customer reply|reply)\s*:?\s*/i;
-
-    const match = pattern.exec(text);
-
-    if (match) {
-
-        return {
-            analysis: text.slice(0, match.index).trim(),
-            reply: text.slice(match.index + match[0].length).trim()
-        };
-
-    }
-
-    return {
-        analysis: text,
-        reply: "The backend returned a combined result. See the analysis above."
-    };
-
+if(heading){
+flush();
+close();
+const level=Math.min(heading[1].length+1,4);
+html+=`<h${level}>${inlineMarkdown(heading[2])}</h${level}>`;
+continue;
 }
 
-/* LOADING ANIMATION */
+const item=line.match(/^[-*•]\s+(.+)$/);
 
-function showLoading() {
+if(item){
+flush();
 
-    document
-        .getElementById("loadingRow")
-        .classList.add("active");
-
-    document
-        .getElementById("loadingTimer")
-        .textContent = "Processing your ticket...";
-
+if(list!=="ul"){
+close();
+html+="<ul>";
+list="ul";
 }
 
-function hideLoading() {
-
-    document
-        .getElementById("loadingRow")
-        .classList.remove("active");
-
+html+="<li>"+inlineMarkdown(item[1])+"</li>";
+continue;
 }
 
-/* TICKET ANALYSIS */
-
-async function analyzeTicket() {
-
-    const ticket = ticketInput.value.trim();
-
-    if (!ticket) {
-
-        statusText.textContent =
-        "Please enter a support ticket.";
-
-        ticketInput.focus();
-
-        return;
-
-    }
-
-    lastTicket = ticket;
-
-    analyzeButton.disabled = true;
-
-    analyzeButton.textContent = "Analyzing...";
-
-    statusText.textContent = "";
-
-    resultSection.hidden = true;
-
-    showLoading();
-
-    try {
-
-        const startResponse = await fetch(
-            `${RENDER_URL}/gradio_api/call/run`,
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    data: [ticket]
-                })
-            }
-        );
-
-        if (!startResponse.ok) {
-
-            throw new Error(
-                "Backend request failed: HTTP " +
-                startResponse.status
-            );
-
-        }
-
-        const startData = await startResponse.json();
-
-        if (!startData.event_id) {
-
-            throw new Error(
-                "Backend did not return an event ID."
-            );
-
-        }
-
-        const eventResponse = await fetch(
-            `${RENDER_URL}/gradio_api/call/run/${encodeURIComponent(startData.event_id)}`
-        );
-
-        if (!eventResponse.ok) {
-
-            throw new Error(
-                "Could not retrieve the analysis result."
-            );
-
-        }
-
-        const eventText = await eventResponse.text();
-
-        const dataLines = eventText
-            .split(/\r?\n/)
-            .filter(line => line.startsWith("data:"));
-
-        if (!dataLines.length) {
-
-            throw new Error(
-                "The backend returned no result."
-            );
-
-        }
-
-        const payload = JSON.parse(
-            dataLines[dataLines.length - 1].slice(5).trim()
-        );
-
-        if (payload && payload.error) {
-            throw new Error(payload.error);
-        }
-
-        const output = Array.isArray(payload)
-            ? payload[0]
-            : payload;
-
-        const parts = splitGeminiOutput(output);
-
-        analysisResult.innerHTML =
-            markdownToHTML(parts.analysis);
-
-        replyResult.innerHTML =
-            markdownToHTML(parts.reply);
-
-        resultSection.hidden = false;
-
-        statusText.textContent =
-            "Ticket analyzed successfully.";
-
-    } catch (error) {
-
-        console.error("Ticket analysis error:", error);
-
-        statusText.textContent =
-            "Unable to analyze ticket. " +
-            error.message +
-            " Please check the Render backend.";
-
-    } finally {
-
-        hideLoading();
-
-        analyzeButton.disabled = false;
-
-        analyzeButton.textContent = "Analyze Ticket";
-
-    }
-
+close();
+paragraph.push(line);
 }
 
-analyzeButton.addEventListener(
-    "click",
-    analyzeTicket
+flush();
+close();
+
+return html;
+}
+
+function splitOutput(value){
+const text=Array.isArray(value)
+?value.map(v=>typeof v==="string"?v:JSON.stringify(v)).join("\n\n")
+:typeof value==="string"
+?value
+:JSON.stringify(value,null,2);
+
+const replyPattern=/(?:#{1,3}\s*)?(?:suggested customer reply|customer reply|reply)\s*:?[ \t]*/i;
+const match=replyPattern.exec(text);
+
+if(match){
+return{
+analysis:text.slice(0,match.index).trim(),
+reply:text.slice(match.index+match[0].length).trim()
+};
+}
+
+return{
+analysis:text.trim(),
+reply:"The backend did not return a separately labelled customer reply."
+};
+}
+
+function showToast(message){
+const toast=document.getElementById("toast");
+toast.textContent=message;
+toast.classList.add("show");
+setTimeout(()=>toast.classList.remove("show"),2200);
+}
+
+async function loadMetrics(){
+const tbody=document.querySelector("#metricsTable tbody");
+
+try{
+const response=await fetch("./eval_results.json",{cache:"no-store"});
+
+if(!response.ok)throw new Error("HTTP "+response.status);
+
+const data=await response.json();
+const base=data.base;
+const ft=data.finetuned;
+
+if(!base||!ft)throw new Error("Missing base or fine-tuned metrics");
+
+const pct=v=>(Number(v)*100).toFixed(1)+"%";
+
+const rows=[
+["Intent accuracy",pct(base.classification.accuracy),pct(ft.classification.accuracy)],
+["Intent macro-F1",Number(base.classification.macro_f1).toFixed(3),Number(ft.classification.macro_f1).toFixed(3)],
+["Priority accuracy",pct(base.priority.accuracy),pct(ft.priority.accuracy)],
+["Reply ROUGE-L",Number(base.reply_metrics.rouge_l).toFixed(3),Number(ft.reply_metrics.rouge_l).toFixed(3)],
+["Reply token-F1",Number(base.reply_metrics.token_f1).toFixed(3),Number(ft.reply_metrics.token_f1).toFixed(3)],
+["Placeholder fidelity",pct(base.reply_metrics.placeholder_fidelity),pct(ft.reply_metrics.placeholder_fidelity)]
+];
+
+tbody.innerHTML=
+"<tr><th>Metric</th><th>Base</th><th>Fine-tuned</th></tr>"+
+rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="better">${r[2]}</td></tr>`).join("");
+
+document.getElementById("evaluationNote").textContent=
+`Evaluation on ${data.n_test} held-out tickets. These are recorded model evaluation results, not Gemini results.`;
+
+}catch(error){
+tbody.innerHTML=
+`<tr><td colspan="3">Unable to load evaluation metrics. Check that eval_results.json is in the same folder as index.html.</td></tr>`;
+}
+}
+
+function setLoading(active){
+const row=document.getElementById("loadingRow");
+const timer=document.getElementById("loadingTimer");
+
+row.classList.toggle("active",active);
+
+if(timerInterval){
+clearInterval(timerInterval);
+timerInterval=null;
+}
+
+if(active){
+requestStartedAt=Date.now();
+
+const update=()=>{
+timer.textContent="processing | "+((Date.now()-requestStartedAt)/1000).toFixed(1)+"s";
+};
+
+update();
+timerInterval=setInterval(update,100);
+}
+}
+
+async function analyzeTicket(){
+const ticket=document.getElementById("ticketInput").value.trim();
+const button=document.getElementById("analyzeButton");
+const status=document.getElementById("status");
+const result=document.getElementById("resultSection");
+
+if(!ticket){
+status.textContent="Please enter a support ticket.";
+return;
+}
+
+lastTicket=ticket;
+button.disabled=true;
+button.textContent="Analyzing...";
+status.textContent="";
+result.hidden=true;
+
+setLoading(true);
+
+try{
+const start=await fetch(RENDER_URL+"/gradio_api/call/run",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({data:[ticket]})
+});
+
+if(!start.ok)throw new Error("Backend request failed (HTTP "+start.status+").");
+
+const startData=await start.json();
+
+if(!startData.event_id)throw new Error("The backend did not return an event ID.");
+
+const eventResponse=await fetch(
+RENDER_URL+"/gradio_api/call/run/"+encodeURIComponent(startData.event_id)
 );
 
-/* COPY REPLY */
+if(!eventResponse.ok)throw new Error("Could not retrieve the prediction result.");
 
-document
-    .getElementById("copyReplyButton")
-    .addEventListener("click", async () => {
+const eventText=await eventResponse.text();
 
-        const text = replyResult.innerText.trim();
+const dataLines=eventText.split(/\r?\n/).filter(line=>line.startsWith("data:"));
 
-        if (!text) return;
+if(!dataLines.length)throw new Error("No result was returned by the backend.");
 
-        try {
+const payload=JSON.parse(dataLines[dataLines.length-1].slice(5).trim());
 
-            await navigator.clipboard.writeText(text);
+if(payload&&payload.error)throw new Error(payload.error);
 
-            const button =
-                document.getElementById("copyReplyButton");
+const output=Array.isArray(payload)?payload[0]:payload;
+const sections=splitOutput(output);
 
-            button.textContent = "✓ Copied";
+document.getElementById("analysisResult").innerHTML=
+markdownToHTML(sections.analysis);
 
-            setTimeout(() => {
-                button.textContent = "📋 Copy Reply";
-            }, 1800);
+document.getElementById("replyResult").innerHTML=
+markdownToHTML(sections.reply);
 
-        } catch (error) {
+result.hidden=false;
+status.textContent="Ticket analyzed successfully.";
 
-            statusText.textContent =
-                "Unable to copy. Please copy manually.";
+}catch(error){
+console.error(error);
+status.textContent="Unable to analyze ticket: "+error.message+" Check the Render backend.";
 
-        }
+}finally{
+setLoading(false);
+button.disabled=false;
+button.textContent="Analyze Ticket";
+}
+}
 
-    });
+document.getElementById("analyzeButton")
+.addEventListener("click",analyzeTicket);
 
-/* REGENERATE */
-
-document
-    .getElementById("regenerateButton")
-    .addEventListener("click", () => {
-
-        if (lastTicket) {
-
-            ticketInput.value = lastTicket;
-
-            analyzeTicket();
-
-        }
-
-    });
-
-/* KEYBOARD SHORTCUT */
-
-ticketInput.addEventListener("keydown", event => {
-
-    if (
-        (event.ctrlKey || event.metaKey) &&
-        event.key === "Enter"
-    ) {
-
-        analyzeTicket();
-
-    }
-
+document.querySelectorAll("[data-ticket]").forEach(button=>{
+button.addEventListener("click",()=>{
+document.getElementById("ticketInput").value=button.dataset.ticket;
+document.getElementById("ticketInput").focus();
+});
 });
 
-/* SETTINGS POPUP */
-
-const settingsButton =
-    document.getElementById("settingsButton");
-
-const settingsBackdrop =
-    document.getElementById("settingsBackdrop");
-
-const closeSettings =
-    document.getElementById("closeSettings");
-
-settingsButton.addEventListener("click", () => {
-
-    settingsBackdrop.classList.add("open");
-
+document.getElementById("ticketInput")
+.addEventListener("keydown",event=>{
+if((event.ctrlKey||event.metaKey)&&event.key==="Enter"){
+analyzeTicket();
+}
 });
 
-closeSettings.addEventListener("click", () => {
+document.getElementById("copyReplyButton")
+.addEventListener("click",async()=>{
+const text=document.getElementById("replyResult").innerText.trim();
 
-    settingsBackdrop.classList.remove("open");
+if(!text)return;
 
+try{
+await navigator.clipboard.writeText(text);
+showToast("Customer reply copied.");
+}catch{
+showToast("Clipboard access was blocked by the browser.");
+}
 });
 
-settingsBackdrop.addEventListener("click", event => {
-
-    if (event.target === settingsBackdrop) {
-
-        settingsBackdrop.classList.remove("open");
-
-    }
-
+document.getElementById("regenerateButton")
+.addEventListener("click",()=>{
+if(lastTicket){
+document.getElementById("ticketInput").value=lastTicket;
+analyzeTicket();
+}
 });
 
-document.addEventListener("keydown", event => {
+/* Drawer navigation */
 
-    if (event.key === "Escape") {
+function openDrawer(id){
+document.getElementById(id).classList.add("open");
+document.getElementById(id).setAttribute("aria-hidden","false");
+document.body.style.overflow="hidden";
+}
 
-        settingsBackdrop.classList.remove("open");
+function closeDrawer(id){
+const el=document.getElementById(id);
+el.classList.remove("open");
+el.setAttribute("aria-hidden","true");
 
-    }
+if(!document.querySelector(".overlay.open")){
+document.body.style.overflow="";
+}
+}
 
+document.getElementById("settingsOpen")
+.addEventListener("click",()=>openDrawer("settingsOverlay"));
+
+document.getElementById("apiOpen")
+.addEventListener("click",()=>openDrawer("apiOverlay"));
+
+document.getElementById("githubOpen")
+.addEventListener("click",()=>openDrawer("githubOverlay"));
+
+document.querySelectorAll("[data-close]").forEach(button=>{
+button.addEventListener("click",()=>closeDrawer(button.dataset.close));
 });
 
-/* INITIALIZE */
+document.querySelectorAll(".overlay").forEach(overlay=>{
+overlay.addEventListener("click",event=>{
+if(event.target===overlay)closeDrawer(overlay.id);
+});
+});
+
+document.addEventListener("keydown",event=>{
+if(event.key==="Escape"){
+document.querySelectorAll(".overlay.open").forEach(overlay=>{
+closeDrawer(overlay.id);
+});
+}
+});
+
+/* Theme choices */
+
+function applyTheme(theme){
+const light=
+theme==="light"||
+(theme==="system"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches);
+
+document.body.classList.toggle("light-theme",light);
+
+document.querySelectorAll("[data-theme]").forEach(btn=>{
+btn.classList.toggle("active",btn.dataset.theme===theme);
+});
+
+localStorage.setItem("tickettriage-theme",theme);
+}
+
+document.querySelectorAll("[data-theme]").forEach(btn=>{
+btn.addEventListener("click",()=>applyTheme(btn.dataset.theme));
+});
+
+applyTheme(localStorage.getItem("tickettriage-theme")||"dark");
+
+const languageSelect=document.getElementById("languageSelect");
+
+languageSelect.value=localStorage.getItem("tickettriage-language")||"English";
+
+languageSelect.addEventListener("change",()=>{
+localStorage.setItem("tickettriage-language",languageSelect.value);
+
+document.getElementById("languageNote").textContent=
+languageSelect.value==="English"
+?"The application interface currently uses English. Language selection is saved in this browser."
+:`Preferred language set to ${languageSelect.value}. Ticket analysis language depends on the response generated by the backend.`;
+});
+
+/* API code tabs and copy controls */
+
+document.querySelectorAll("[data-api-tab]").forEach(button=>{
+button.addEventListener("click",()=>{
+document.querySelectorAll("[data-api-tab]").forEach(b=>{
+b.classList.toggle("active",b===button);
+});
+
+document.querySelectorAll(".api-pane").forEach(p=>{
+p.hidden=true;
+});
+
+document.getElementById(
+"api"+button.dataset.apiTab.charAt(0).toUpperCase()+button.dataset.apiTab.slice(1)
+).hidden=false;
+});
+});
+
+document.querySelectorAll(".copy-code").forEach(button=>{
+button.addEventListener("click",async()=>{
+const code=button.parentElement.querySelector("pre").innerText;
+
+try{
+await navigator.clipboard.writeText(code);
+button.textContent="Copied";
+setTimeout(()=>button.textContent="Copy",1500);
+}catch{
+showToast("Unable to copy code in this browser.");
+}
+});
+});
+
+/* Browser screen recording */
+
+document.getElementById("startRecording")
+.addEventListener("click",async()=>{
+const status=document.getElementById("recordStatus");
+
+try{
+screenStream=await navigator.mediaDevices.getDisplayMedia({
+video:true,
+audio:true
+});
+
+recordedChunks=[];
+screenRecorder=new MediaRecorder(screenStream);
+
+screenRecorder.ondataavailable=event=>{
+if(event.data.size)recordedChunks.push(event.data);
+};
+
+screenRecorder.onstop=()=>{
+const blob=new Blob(recordedChunks,{
+type:screenRecorder.mimeType||"video/webm"
+});
+
+const url=URL.createObjectURL(blob);
+const link=document.createElement("a");
+
+link.href=url;
+link.download="tickettriage-screen-recording.webm";
+link.click();
+
+URL.revokeObjectURL(url);
+
+screenStream.getTracks().forEach(track=>track.stop());
+
+status.textContent="Recording saved to your device.";
+};
+
+screenRecorder.start();
+
+document.getElementById("startRecording").disabled=true;
+document.getElementById("stopRecording").disabled=false;
+
+status.textContent="Recording in progress. Use Stop Recording to finish.";
+
+screenStream.getVideoTracks()[0].addEventListener("ended",()=>{
+if(screenRecorder&&screenRecorder.state==="recording"){
+screenRecorder.stop();
+}
+});
+
+}catch(error){
+status.textContent="Screen recording was not started: "+error.message;
+}
+});
+
+document.getElementById("stopRecording")
+.addEventListener("click",()=>{
+if(screenRecorder&&screenRecorder.state==="recording"){
+screenRecorder.stop();
+}
+
+document.getElementById("startRecording").disabled=false;
+document.getElementById("stopRecording").disabled=true;
+});
 
 loadMetrics();
-
 </script>
-
 </body>
 </html>
