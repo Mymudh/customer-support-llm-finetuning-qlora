@@ -132,6 +132,41 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin:26px 0 0}
   th,td{padding:8px;font-size:12px}
   textarea{min-height:115px}
 }
+
+/* Render-style loading animation */
+.loading-overlay{
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  background:rgba(11,15,25,.78);
+  display:none;
+  align-items:center;
+  justify-content:center;
+}
+.loading-overlay.active{display:flex}
+.loading-content{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:18px;
+}
+.loading-spinner{
+  width:25px;
+  height:25px;
+  border:3px solid transparent;
+  border-top-color:#818cf8;
+  border-right-color:#5145e5;
+  border-radius:50%;
+  animation:loadingRotate .8s linear infinite;
+}
+.loading-text{
+  color:#fff;
+  font-size:13px;
+  font-family:monospace;
+}
+@keyframes loadingRotate{
+  to{transform:rotate(360deg)}
+}
 </style>
 </head>
 
@@ -348,14 +383,17 @@ function markdownToHTML(markdown){
 
     const unordered = line.match(/^[-*•]\s+(.+)$/);
     const ordered = line.match(/^\d+[.)]\s+(.+)$/);
+
     if(unordered || ordered){
       flushParagraph();
       const wantedType = unordered ? "ul" : "ol";
+
       if(listType !== wantedType){
         closeList();
         output.push("<" + wantedType + ">");
         listType = wantedType;
       }
+
       output.push("<li>" + inlineMarkdown((unordered || ordered)[1]) + "</li>");
       continue;
     }
@@ -366,6 +404,7 @@ function markdownToHTML(markdown){
 
   flushParagraph();
   closeList();
+
   return output.join("");
 }
 
@@ -392,6 +431,39 @@ function splitGeminiOutput(value){
   };
 }
 
+/* Loading animation and timer */
+let loadingTimer = null;
+let loadingStartTime = 0;
+
+function showLoading(){
+  const overlay = document.getElementById("loadingOverlay");
+  const loadingText = document.getElementById("loadingText");
+
+  if(loadingTimer){
+    clearInterval(loadingTimer);
+  }
+
+  overlay.classList.add("active");
+  loadingStartTime = Date.now();
+  loadingText.textContent = "processing | 0.0s";
+
+  loadingTimer = setInterval(() => {
+    const elapsed = ((Date.now() - loadingStartTime) / 1000).toFixed(1);
+    loadingText.textContent = `processing | ${elapsed}s`;
+  },100);
+}
+
+function hideLoading(){
+  const overlay = document.getElementById("loadingOverlay");
+
+  overlay.classList.remove("active");
+
+  if(loadingTimer){
+    clearInterval(loadingTimer);
+    loadingTimer = null;
+  }
+}
+
 async function analyzeTicket(){
   const ticket = ticketInput.value.trim();
 
@@ -403,6 +475,8 @@ async function analyzeTicket(){
 
   analyzeButton.disabled = true;
   analyzeButton.textContent = "Analyzing...";
+
+  showLoading();
 
   statusText.innerHTML =
     '<span class="loading"><span class="spinner"></span>Processing ticket...</span>';
@@ -473,6 +547,7 @@ async function analyzeTicket(){
       " Please check that the Render backend is awake and available.";
 
   }finally{
+    hideLoading();
     analyzeButton.disabled = false;
     analyzeButton.textContent = "Analyze Ticket";
   }
@@ -488,5 +563,13 @@ ticketInput.addEventListener("keydown",event => {
 
 loadMetrics();
 </script>
+
+<div class="loading-overlay" id="loadingOverlay" aria-live="polite" aria-label="Processing ticket">
+  <div class="loading-content">
+    <div class="loading-spinner"></div>
+    <div class="loading-text" id="loadingText">processing | 0.0s</div>
+  </div>
+</div>
+
 </body>
 </html>
