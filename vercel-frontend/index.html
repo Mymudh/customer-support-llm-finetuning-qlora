@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>TicketTriage-LoRA | AI Support Dashboard</title>
+<title>TicketTriage-LoRA</title>
 
 <style>
 :root{
@@ -22,40 +22,44 @@
 
 body{
     margin:0;
-    padding:24px 22px 32px;
+    padding:22px 18px 30px;
     background:var(--bg);
     color:var(--text);
     font-family:Arial,Helvetica,sans-serif;
-    font-size:15px;
+    font-size:14px;
+    line-height:1.6;
 }
 
 .container{
-    width:min(100%,1180px);
-    margin:auto;
+    width:100%;
+    max-width:1480px;
+    margin:0 auto;
 }
 
 h1{
-    font-size:29px;
-    margin:0 0 12px;
+    font-size:25px;
+    line-height:1.3;
+    margin:0 0 10px;
 }
 
 h2{
-    font-size:19px;
-    margin:0 0 16px;
+    font-size:18px;
+    line-height:1.4;
+    margin:0 0 13px;
 }
 
 .subtitle{
     color:var(--muted);
-    line-height:1.65;
-    margin:0 0 8px;
+    font-size:14px;
+    margin:5px 0;
 }
 
 .card{
     background:var(--panel);
     border:1px solid var(--border);
-    border-radius:10px;
-    padding:18px;
-    margin-top:20px;
+    border-radius:9px;
+    padding:16px;
+    margin-top:18px;
 }
 
 .metrics-wrap{
@@ -65,12 +69,11 @@ h2{
 table{
     width:100%;
     border-collapse:collapse;
-    min-width:440px;
-    font-size:14px;
+    font-size:13px;
 }
 
 th,td{
-    padding:10px 12px;
+    padding:9px 11px;
     text-align:left;
     border:1px solid var(--border);
 }
@@ -79,22 +82,16 @@ th{
     background:#202a3b;
 }
 
-.good{
-    font-weight:700;
-    color:#fff;
-}
-
 .note{
-    font-size:13px;
     color:var(--muted);
-    line-height:1.55;
-    margin:12px 0 0;
+    font-size:12px;
+    margin-top:10px;
 }
 
 .backend{
-    font-size:13px;
     color:var(--muted);
-    margin:15px 0;
+    margin:14px 0;
+    font-size:13px;
 }
 
 .backend strong{
@@ -110,9 +107,9 @@ th{
 .ticket-label{
     display:inline-block;
     background:var(--accent);
+    padding:4px 9px;
     border-radius:5px;
-    padding:5px 9px;
-    margin-bottom:9px;
+    margin-bottom:8px;
     font-weight:700;
     font-size:13px;
 }
@@ -120,37 +117,33 @@ th{
 textarea{
     display:block;
     width:100%;
-    min-height:125px;
+    min-height:105px;
     resize:vertical;
-    padding:14px;
+    padding:12px;
     border:0;
     border-radius:5px;
     outline:1px solid transparent;
     background:var(--input);
-    color:#fff;
-    font:15px Arial,Helvetica,sans-serif;
+    color:white;
+    font:14px Arial,Helvetica,sans-serif;
+    line-height:1.5;
 }
 
 textarea:focus{
     outline-color:#818cf8;
 }
 
-button{
-    font:inherit;
-    cursor:pointer;
-}
-
 .analyze{
-    display:block;
     width:100%;
-    margin-top:12px;
-    padding:13px 16px;
+    margin-top:11px;
+    padding:11px;
     border:0;
     border-radius:6px;
     background:var(--accent);
-    color:#fff;
+    color:white;
+    font-size:14px;
     font-weight:700;
-    font-size:15px;
+    cursor:pointer;
 }
 
 .analyze:hover{
@@ -162,15 +155,16 @@ button{
     cursor:wait;
 }
 
-/* LOADING BELOW ANALYZE BUTTON */
+/* COMPACT LOADING INDICATOR */
 
 .loading-row{
     display:none;
     position:relative;
     width:100%;
-    height:48px;
+    height:38px;
     align-items:center;
     justify-content:center;
+    gap:9px;
 }
 
 .loading-row.active{
@@ -178,60 +172,75 @@ button{
 }
 
 .loading-icon{
-    width:19px;
-    height:19px;
-    border:3px solid transparent;
-    border-top-color:#6366f1;
-    border-right-color:#6366f1;
-    border-radius:50%;
-    animation:loadingSpin .8s linear infinite;
+    display:flex;
+    align-items:center;
+    gap:3px;
+    transform:skewY(-25deg);
+}
+
+.loading-icon span{
+    display:block;
+    width:12px;
+    height:6px;
+    border:2px solid #7167ff;
+    animation:ticketPulse .9s ease-in-out infinite alternate;
+}
+
+.loading-icon span:nth-child(2){
+    animation-delay:.3s;
+}
+
+@keyframes ticketPulse{
+    from{
+        opacity:.35;
+        transform:translateY(3px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(-3px);
+    }
 }
 
 #loadingTimer{
     position:absolute;
-    right:10px;
+    right:8px;
     color:#fff;
     font-family:monospace;
-    font-size:13px;
-}
-
-@keyframes loadingSpin{
-    to{
-        transform:rotate(360deg);
-    }
+    font-size:12px;
 }
 
 .status{
-    min-height:0;
-    margin:5px 0 0;
     color:var(--muted);
-    font-size:13px;
+    font-size:12px;
+    margin:4px 0;
 }
 
 .result-section{
-    margin-top:20px;
+    margin-top:18px;
 }
 
 .result-panel{
     background:#263244;
-    border-radius:7px;
-    padding:17px 18px;
-    line-height:1.75;
+    border-radius:6px;
+    padding:14px 15px;
+    font-size:14px;
+    line-height:1.7;
     overflow-wrap:anywhere;
 }
 
 .result-panel p{
-    margin:8px 0;
+    margin:7px 0;
 }
 
 .result-panel h2,
 .result-panel h3{
-    margin:12px 0 8px;
+    font-size:15px;
+    margin:12px 0 7px;
 }
 
 .result-panel ul,
 .result-panel ol{
-    padding-left:24px;
+    padding-left:22px;
 }
 
 .result-panel code{
@@ -243,23 +252,24 @@ button{
 .result-divider{
     border:0;
     border-top:1px solid var(--border);
-    margin:22px 0;
+    margin:19px 0;
 }
 
 .reply-actions{
     display:flex;
     flex-wrap:wrap;
-    gap:9px;
-    margin-top:12px;
+    gap:8px;
+    margin-top:10px;
 }
 
 .action-button{
-    padding:9px 14px;
+    padding:8px 12px;
     border:1px solid #475569;
-    border-radius:6px;
+    border-radius:5px;
     background:#202a3b;
-    color:#fff;
-    font-size:13px;
+    color:white;
+    font-size:12px;
+    cursor:pointer;
 }
 
 .action-button:hover{
@@ -268,24 +278,24 @@ button{
 
 .examples-title{
     font-weight:700;
-    font-size:18px;
-    margin:22px 0 12px;
+    font-size:16px;
+    margin:20px 0 10px;
 }
 
 .chips{
     display:flex;
     flex-wrap:wrap;
-    gap:8px;
+    gap:7px;
 }
 
 .chip{
     background:transparent;
     color:#e2e8f0;
     border:1px solid var(--border);
-    border-radius:6px;
-    padding:9px 12px;
-    font-size:13px;
-    text-align:left;
+    border-radius:5px;
+    padding:7px 10px;
+    font-size:12px;
+    cursor:pointer;
 }
 
 .chip:hover{
@@ -296,26 +306,38 @@ button{
 footer{
     text-align:center;
     color:var(--muted);
-    font-size:13px;
-    margin:26px 0 0;
+    font-size:12px;
+    margin:24px 0 0;
 }
 
-@media(max-width:650px){
+[hidden]{
+    display:none!important;
+}
+
+@media(max-width:700px){
     body{
-        padding:18px 12px 26px;
+        padding:15px 11px 24px;
     }
 
     h1{
-        font-size:24px;
+        font-size:22px;
+    }
+
+    h2{
+        font-size:17px;
     }
 
     .card{
-        padding:14px;
+        padding:12px;
+    }
+
+    textarea{
+        min-height:95px;
     }
 
     #loadingTimer{
-        right:5px;
-        font-size:11px;
+        right:3px;
+        font-size:10px;
     }
 }
 </style>
@@ -388,11 +410,13 @@ footer{
         Analyze Ticket
     </button>
 
-    <!-- Loading animation directly below button -->
-
     <div class="loading-row" id="loadingRow">
-        <div class="loading-icon"></div>
-        <span id="loadingTimer">processing | 0.0s</span>
+        <div class="loading-icon">
+            <span></span>
+            <span></span>
+        </div>
+
+        <span id="loadingTimer">Processing your ticket...</span>
     </div>
 
     <p class="status" id="status" role="status" aria-live="polite"></p>
@@ -529,8 +553,6 @@ const replyResult =
 document.getElementById("replyResult");
 
 let lastTicket = "";
-let loadingTimer = null;
-let loadingStartTime = 0;
 
 /* EVALUATION METRICS */
 
@@ -594,7 +616,7 @@ async function loadMetrics(){
             <tr>
                 <td>${row[0]}</td>
                 <td>${row[1]}</td>
-                <td class="good">${row[2]}</td>
+                <td><strong>${row[2]}</strong></td>
             </tr>
         `).join("");
 
@@ -846,53 +868,22 @@ function splitGeminiOutput(value){
 
 }
 
-/* LOADING ANIMATION BELOW BUTTON */
+/* LOADING INDICATOR */
 
 function showLoading(){
 
-    const loadingRow =
-    document.getElementById("loadingRow");
+    document.getElementById("loadingRow")
+        .classList.add("active");
 
-    const timerText =
-    document.getElementById("loadingTimer");
-
-    if(loadingTimer){
-
-        clearInterval(loadingTimer);
-
-    }
-
-    loadingRow.classList.add("active");
-
-    loadingStartTime = Date.now();
-
-    timerText.textContent = "processing | 0.0s";
-
-    loadingTimer = setInterval(()=>{
-
-        const elapsed =
-        ((Date.now()-loadingStartTime)/1000).toFixed(1);
-
-        timerText.textContent =
-        `processing | ${elapsed}s`;
-
-    },100);
+    document.getElementById("loadingTimer")
+        .textContent = "Processing your ticket...";
 
 }
 
 function hideLoading(){
 
-    document
-    .getElementById("loadingRow")
-    .classList.remove("active");
-
-    if(loadingTimer){
-
-        clearInterval(loadingTimer);
-
-        loadingTimer = null;
-
-    }
+    document.getElementById("loadingRow")
+        .classList.remove("active");
 
 }
 
